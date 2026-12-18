@@ -1,0 +1,6 @@
+{
+  "name": "SciPlora! — Play, Explore & Discover",
+  "description": "Official interactive home for the SciPlora! children's science YouTube channel featuring Phoebe, embedded video playlists, and the SciPlora web game portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

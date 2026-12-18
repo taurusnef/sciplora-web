@@ -1,5 +1,10 @@
-import { Maximize2, Minimize2, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Maximize2, Minimize2, Pause, Play, RotateCcw, Star, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  SCIPLORA_BADGES,
+  computeUnlockedBadges,
+  createEmptyPassport,
+} from '../data/discoveryPassport';
 import { PHOEBE_SPRITES } from '../data/phoebeSprites';
 import { SciPloraLogo } from './SciPloraLogo';
 import {
@@ -14,6 +19,7 @@ import {
   type Particle,
 } from '../game/engine';
 import { gameAudio } from '../game/sound';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 
 interface HudSnapshot {
   phase: GamePhase;
@@ -26,19 +32,10 @@ interface HudSnapshot {
   starsTarget: number;
   level: number;
   activeFact: string;
+  activeFactId: string;
 }
 
 const BEST_SCORE_STORAGE_KEY = 'sciplora_game_best_score_v1';
-
-function loadBestScore(): number {
-  try {
-    const raw = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY);
-    const parsed = raw ? Number.parseInt(raw, 10) : 0;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-  } catch {
-    return 0;
-  }
-}
 
 function saveBestScore(score: number) {
   try {
@@ -49,20 +46,32 @@ function saveBestScore(score: number) {
 }
 
 interface SciPloraCanvasGameProps {
+  lang: Language;
+  starlightBestScore: number;
+  starlightWon: boolean;
   autostart?: boolean;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  onStarlightProgress: (score: number, stagesCleared: number, won: boolean) => void;
 }
 
 export function SciPloraCanvasGame({
+  lang,
+  starlightBestScore,
+  starlightWon,
   autostart = false,
   isFullscreen,
   onToggleFullscreen,
+  onStarlightProgress,
 }: SciPloraCanvasGameProps) {
+  const t = TRANSLATIONS[lang].starlightGame;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldRef = useRef<GameWorld>(
-    createGameWorld(loadBestScore(), autostart ? 'playing' : 'title')
+    createGameWorld(starlightBestScore, autostart ? 'playing' : 'title')
   );
+  const progressCbRef = useRef(onStarlightProgress);
+  progressCbRef.current = onStarlightProgress;
+  const lastReportedRef = useRef({ score: starlightBestScore, stages: 0, won: starlightWon });
   const particlesRef = useRef<Particle[]>(
     Array.from({ length: 96 }, () => ({
       active: false,
@@ -99,6 +108,7 @@ export function SciPloraCanvasGame({
       starsTarget: w.starsTarget,
       level: w.level,
       activeFact: w.activeFact,
+      activeFactId: w.activeFactId,
     };
   });
 
@@ -114,7 +124,8 @@ export function SciPloraCanvasGame({
         prev.starsCollected === w.starsCollected &&
         prev.starsTarget === w.starsTarget &&
         prev.level === w.level &&
-        prev.activeFact === w.activeFact
+        prev.activeFact === w.activeFact &&
+        prev.activeFactId === w.activeFactId
       ) {
         return prev;
       }
@@ -129,6 +140,7 @@ export function SciPloraCanvasGame({
         starsTarget: w.starsTarget,
         level: w.level,
         activeFact: w.activeFact,
+        activeFactId: w.activeFactId,
       };
     });
   }, []);
@@ -378,6 +390,27 @@ export function SciPloraCanvasGame({
         saveBestScore(world.bestScore);
       }
 
+      // Report discrete Passport milestones cleanly without triggering extra React re-renders every frame
+      const stagesCleared = world.outcome === 'victory' ? 2 : world.level >= 2 ? 1 : 0;
+      const won = world.outcome === 'victory';
+      const milestoneCrossed =
+        (world.bestScore >= 300 && lastReportedRef.current.score < 300) ||
+        stagesCleared > lastReportedRef.current.stages ||
+        (won && !lastReportedRef.current.won) ||
+        (world.phase === 'gameover' && world.bestScore > lastReportedRef.current.score);
+      if (milestoneCrossed) {
+        lastReportedRef.current = {
+          score: Math.max(lastReportedRef.current.score, world.bestScore),
+          stages: Math.max(lastReportedRef.current.stages, stagesCleared),
+          won: lastReportedRef.current.won || won,
+        };
+        progressCbRef.current(
+          lastReportedRef.current.score,
+          lastReportedRef.current.stages,
+          lastReportedRef.current.won
+        );
+      }
+
       // Update pooled particles in-place
       const pool = particlesRef.current;
       for (let i = 0; i < pool.length; i++) {
@@ -407,6 +440,13 @@ export function SciPloraCanvasGame({
   }, [hud.phase, spawnParticleBurst, syncHudFromWorld]);
 
   const needsExpandedMobileShell = !isFullscreen && hud.phase !== 'playing';
+  const activeFactDisplay = lang === 'id' ? hud.activeFactId : hud.activeFact;
+  const unlockedStarlightBadges = computeUnlockedBadges({
+    ...createEmptyPassport(),
+    starlightBestScore: Math.max(starlightBestScore, hud.bestScore),
+    starlightWon: starlightWon || hud.outcome === 'victory',
+  });
+  const starlightBadges = SCIPLORA_BADGES.filter((b) => b.gameScope === 'starlight');
 
   return (
     <div
@@ -569,7 +609,7 @@ export function SciPloraCanvasGame({
               loading="lazy"
               decoding="async"
               onError={() => setTitlePhoebeFallback(true)}
-              alt={PHOEBE_SPRITES.point.alt}
+              alt={lang === 'id' ? PHOEBE_SPRITES.point.altId : PHOEBE_SPRITES.point.alt}
               className="animate-float-slow pointer-events-none absolute right-2 bottom-12 z-10 h-[52%] w-auto object-contain opacity-90 drop-shadow-[0_18px_28px_rgba(7,16,32,0.7)] sm:right-6 sm:bottom-6 sm:h-[82%] sm:opacity-100"
             />
 
@@ -581,7 +621,7 @@ export function SciPloraCanvasGame({
             <div className="relative z-10 flex h-full flex-col justify-between gap-4 p-5 sm:p-10">
               <div className="max-w-md pt-0.5 sm:pt-2">
                 <SciPloraLogo size="sm" className="mb-2" />
-                <svg viewBox="0 0 320 74" className="h-12 w-auto sm:h-16" role="img" aria-label="SciPlora Starlight Lab">
+                <svg viewBox="0 0 360 74" className="h-12 w-auto sm:h-16" role="img" aria-label="SciPlora Starlight Lab">
                   <text
                     x="0"
                     y="38"
@@ -597,15 +637,15 @@ export function SciPloraCanvasGame({
                     y="62"
                     fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
                     fontWeight="700"
-                    fontSize="16"
+                    fontSize="15"
                     fill="#F8FAFC"
                   >
-                    A SciPlora! Web Adventure with Phoebe
+                    {t.subtitle}
                   </text>
                 </svg>
 
                 <p className="mt-2 sm:mt-3 max-w-[260px] sm:max-w-sm text-xs sm:text-sm leading-relaxed text-slate-200">
-                  Leap across cloud platforms to gather Discovery Stars, Rainbow Prisms, and Bubble Shields while unlocking real science facts.
+                  {t.description}
                 </p>
 
                 <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -616,25 +656,25 @@ export function SciPloraCanvasGame({
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D81B60] px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg hover:bg-[#BE185D] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C945]"
                   >
                     <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                    <span>Start Adventure</span>
+                    <span>{t.startAdventure}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={onToggleFullscreen}
-                    aria-label={isFullscreen ? 'Exit fullscreen game view' : 'Expand game to fullscreen'}
+                    aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/25 bg-[#0B192C]/85 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#13294B] cursor-pointer"
                   >
                     {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-                    <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+                    <span>{isFullscreen ? t.exitFullscreen : t.fullscreen}</span>
                   </button>
                 </div>
               </div>
 
               <p className="text-[11px] sm:text-xs font-medium text-slate-300">
-                <span className="sm:hidden">Touch D-Pad &amp; Jump · </span>
-                <span className="hidden sm:inline">A / D or Arrows Move · Space / W Jump · P Pause · </span>
-                Best Score: <span className="font-mono text-[#F6C945] tabular-nums">{hud.bestScore}</span>
+                <span className="sm:hidden">{t.mobileHint}</span>
+                <span className="hidden sm:inline">{t.desktopHint}</span>
+                {t.bestScore} <span className="font-mono text-[#F6C945] tabular-nums">{hud.bestScore}</span>
               </p>
             </div>
           </div>
@@ -669,21 +709,21 @@ export function SciPloraCanvasGame({
                 <div className="h-4 w-px bg-white/15 sm:h-5" aria-hidden="true" />
 
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Stars</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">{t.stars}</span>
                   <span className="font-mono text-xs sm:text-base font-bold text-[#F6C945] tabular-nums" data-testid="hud-stars">
                     {hud.starsCollected}/{hud.starsTarget}
                   </span>
                 </div>
 
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Stage</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">{t.stage}</span>
                   <span className="font-mono text-xs sm:text-base font-bold text-[#2DD4BF] tabular-nums">
                     {hud.level}/2
                   </span>
                 </div>
 
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Score</span>
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">{t.score}</span>
                   <span className="font-mono text-xs sm:text-base font-bold text-white tabular-nums" data-testid="hud-score">
                     {hud.score}
                   </span>
@@ -776,22 +816,22 @@ export function SciPloraCanvasGame({
               )}
 
               <div className="mx-auto hidden max-w-xl rounded-lg border border-white/10 bg-[#071120]/85 px-4 py-1.5 text-center text-xs font-medium text-slate-200 sm:block">
-                <span className="font-bold text-[#F6C945]">Discovery Note: </span>
-                <span>{hud.activeFact}</span>
+                <span className="font-bold text-[#F6C945]">{t.discoveryNote} </span>
+                <span>{activeFactDisplay}</span>
               </div>
 
               {isFullscreen && (
                 <div className="pointer-events-auto sm:hidden">
                   <button
                     type="button"
-                    aria-label="Jump"
+                    aria-label={t.jump}
                     onPointerDown={() => { touchInputRef.current.jumpHeld = true; }}
                     onPointerUp={() => { touchInputRef.current.jumpHeld = false; }}
                     onPointerCancel={() => { touchInputRef.current.jumpHeld = false; }}
                     onPointerLeave={() => { touchInputRef.current.jumpHeld = false; }}
                     className="flex h-12 touch-none select-none items-center justify-center rounded-xl bg-[#D81B60]/95 px-5 text-sm font-bold text-white active:bg-[#BE185D]"
                   >
-                    Jump
+                    {t.jump}
                   </button>
                 </div>
               )}
@@ -804,10 +844,10 @@ export function SciPloraCanvasGame({
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#071120]/85 p-4">
             <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#0F213B] p-5 sm:p-6 text-center text-white shadow-2xl">
               <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#F6C945]">
-                Adventure Paused
+                {t.pausedTitle}
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-slate-300">
-                Take a science break or hop right back in with Phoebe.
+                {t.pausedCopy}
               </p>
 
               <div className="mt-5 sm:mt-6 flex flex-col gap-2">
@@ -816,21 +856,21 @@ export function SciPloraCanvasGame({
                   onClick={handleTogglePause}
                   className="min-h-[44px] w-full rounded-xl bg-[#D81B60] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] cursor-pointer"
                 >
-                  Resume Adventure
+                  {t.resumeAdventure}
                 </button>
                 <button
                   type="button"
                   onClick={handleStartGame}
                   className="min-h-[44px] w-full rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 cursor-pointer"
                 >
-                  Restart Stage
+                  {t.restartStage}
                 </button>
                 <button
                   type="button"
                   onClick={handleReturnToTitle}
                   className="min-h-[44px] w-full rounded-xl px-5 py-2.5 text-sm font-medium text-slate-300 hover:text-white cursor-pointer"
                 >
-                  Back to Title
+                  {t.backToTitle}
                 </button>
               </div>
             </div>
@@ -856,27 +896,35 @@ export function SciPloraCanvasGame({
                 loading="lazy"
                 decoding="async"
                 onError={() => setModalPhoebeFallback(true)}
-                alt={hud.outcome === 'victory' ? PHOEBE_SPRITES.happy.alt : PHOEBE_SPRITES.gentle.alt}
+                alt={
+                  hud.outcome === 'victory'
+                    ? lang === 'id'
+                      ? PHOEBE_SPRITES.happy.altId
+                      : PHOEBE_SPRITES.happy.alt
+                    : lang === 'id'
+                      ? PHOEBE_SPRITES.gentle.altId
+                      : PHOEBE_SPRITES.gentle.alt
+                }
                 className="mx-auto mb-2 h-20 sm:h-24 w-auto object-contain"
               />
               <p className="font-display text-xs font-bold uppercase tracking-wider text-[#2DD4BF]">
-                {hud.outcome === 'victory' ? 'All Stages Complete' : 'Lab Energy Depleted'}
+                {hud.outcome === 'victory' ? t.victoryEyebrow : t.defeatEyebrow}
               </p>
               <h3 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#F6C945]">
-                {hud.outcome === 'victory' ? 'Super Scientist!' : 'Great Effort, Explorer!'}
+                {hud.outcome === 'victory' ? t.victoryTitle : t.defeatTitle}
               </h3>
 
               <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2.5 sm:gap-3 rounded-xl border border-white/10 bg-[#081324] p-3.5 sm:p-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-slate-400">Score</p>
+                  <p className="text-[11px] font-semibold uppercase text-slate-400">{t.score}</p>
                   <p className="mt-1 font-mono text-lg sm:text-xl font-bold text-white tabular-nums">{hud.score}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-slate-400">Best</p>
+                  <p className="text-[11px] font-semibold uppercase text-slate-400">{t.best}</p>
                   <p className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#F6C945] tabular-nums">{hud.bestScore}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-slate-400">Stage</p>
+                  <p className="text-[11px] font-semibold uppercase text-slate-400">{t.stage}</p>
                   <p className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#2DD4BF] tabular-nums">{hud.level}/2</p>
                 </div>
               </div>
@@ -888,14 +936,14 @@ export function SciPloraCanvasGame({
                   onClick={handleStartGame}
                   className="min-h-[44px] flex-1 rounded-xl bg-[#D81B60] px-4 sm:px-5 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] cursor-pointer"
                 >
-                  {hud.outcome === 'victory' ? 'Play Again' : 'Try Again'}
+                  {hud.outcome === 'victory' ? t.playAgain : t.tryAgain}
                 </button>
                 <button
                   type="button"
                   onClick={handleReturnToTitle}
                   className="min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 sm:px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15 cursor-pointer"
                 >
-                  Title Screen
+                  {t.titleScreen}
                 </button>
               </div>
             </div>
@@ -907,15 +955,15 @@ export function SciPloraCanvasGame({
       {!isFullscreen && hud.phase === 'playing' && (
         <div className="border-t border-white/10 bg-[#071120] p-3 text-white sm:hidden">
           <div className="mb-2.5 rounded-lg border border-white/10 bg-[#0F213B] px-3 py-1.5 text-xs text-slate-200">
-            <span className="font-bold text-[#F6C945]">Discovery Note: </span>
-            <span>{hud.activeFact}</span>
+            <span className="font-bold text-[#F6C945]">{t.discoveryNote} </span>
+            <span>{activeFactDisplay}</span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                aria-label="Move Left"
+                aria-label={t.moveLeft}
                 onPointerDown={() => { touchInputRef.current.left = true; }}
                 onPointerUp={() => { touchInputRef.current.left = false; }}
                 onPointerCancel={() => { touchInputRef.current.left = false; }}
@@ -926,7 +974,7 @@ export function SciPloraCanvasGame({
               </button>
               <button
                 type="button"
-                aria-label="Move Right"
+                aria-label={t.moveRight}
                 onPointerDown={() => { touchInputRef.current.right = true; }}
                 onPointerUp={() => { touchInputRef.current.right = false; }}
                 onPointerCancel={() => { touchInputRef.current.right = false; }}
@@ -939,15 +987,54 @@ export function SciPloraCanvasGame({
 
             <button
               type="button"
-              aria-label="Jump"
+              aria-label={t.jump}
               onPointerDown={() => { touchInputRef.current.jumpHeld = true; }}
               onPointerUp={() => { touchInputRef.current.jumpHeld = false; }}
               onPointerCancel={() => { touchInputRef.current.jumpHeld = false; }}
               onPointerLeave={() => { touchInputRef.current.jumpHeld = false; }}
               className="flex h-13 min-w-[112px] touch-none select-none items-center justify-center rounded-xl bg-[#D81B60] px-6 text-sm font-extrabold uppercase tracking-wide text-white shadow-md active:bg-[#BE185D]"
             >
-              Jump
+              {t.jump}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Starlight Lab Star Badges Footer Strip (when inline) */}
+      {!isFullscreen && (
+        <div className="border-t border-white/10 bg-[#071120]/90 px-4 py-3 sm:px-6">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-display text-xs font-bold uppercase tracking-wider text-[#F6C945]">
+              {t.badgesHeading}
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              {starlightBadges.map((badge) => {
+                const earned = unlockedStarlightBadges.has(badge.id);
+                return (
+                  <div
+                    key={badge.id}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs ${
+                      earned
+                        ? 'border-[#F6C945]/50 bg-[#F6C945]/10 text-white'
+                        : 'border-white/10 bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    <span className={earned ? '' : 'grayscale opacity-50'} aria-hidden="true">
+                      {badge.emoji}
+                    </span>
+                    <span className="font-bold">
+                      {lang === 'id' ? badge.titleId : badge.titleEn}
+                    </span>
+                    <span className="hidden md:inline text-[11px] opacity-80">
+                      — {lang === 'id' ? badge.descId : badge.descEn}
+                    </span>
+                    {earned && (
+                      <Star className="h-3.5 w-3.5 shrink-0 fill-[#F6C945] text-[#F6C945]" aria-hidden="true" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

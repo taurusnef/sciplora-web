@@ -18,12 +18,16 @@ export interface PuzzleLevelSpec {
   id: string;
   number: number;
   title: string;
+  titleId: string;
   episodeQuestion: string;
   scienceFact: string;
+  scienceFactId: string;
   sourceEmoji: string;
   sourceLabel: string;
+  sourceLabelId: string;
   targetEmoji: string;
   targetLabel: string;
+  targetLabelId: string;
   themeColor: string;
   parMoves: number;
   size: number;
@@ -120,13 +124,18 @@ export const PUZZLE_LEVELS: PuzzleLevelSpec[] = [
     id: 'rainbow-refraction',
     number: 1,
     title: 'Rainbow Refraction',
+    titleId: 'Pembiasan Pelangi',
     episodeQuestion: 'Bagaimana Pelangi Terbentuk?',
     scienceFact:
       'Sunlight bends and splits inside tiny raindrops, separating white light into seven colorful rainbow bands.',
+    scienceFactId:
+      'Cahaya matahari membelok dan terpecah di dalam tetes hujan kecil menjadi tujuh pita warna pelangi.',
     sourceEmoji: '☀️',
     sourceLabel: 'Sunlight',
+    sourceLabelId: 'Sinar Matahari',
     targetEmoji: '🌈',
     targetLabel: 'Rainbow Prism',
+    targetLabelId: 'Prisma Pelangi',
     themeColor: '#F6C945',
     parMoves: 7,
     size: 4,
@@ -171,13 +180,18 @@ export const PUZZLE_LEVELS: PuzzleLevelSpec[] = [
     id: 'seed-hydration',
     number: 2,
     title: 'Garden Seed Hydration',
+    titleId: 'Irigasi Biji Tanaman',
     episodeQuestion: 'Bagaimana Tanaman Tumbuh?',
     scienceFact:
       'Little seeds drink water through soil channels, swell awake, and send green leaves toward the sun.',
+    scienceFactId:
+      'Biji kecil menyerap air dari jalur tanah, terbangun, dan menumbuhkan daun hijau ke arah matahari.',
     sourceEmoji: '💧',
     sourceLabel: 'Raindrop',
+    sourceLabelId: 'Tetes Hujan',
     targetEmoji: '🌱',
     targetLabel: 'Sprout',
+    targetLabelId: 'Tunas Hijau',
     themeColor: '#2DD4BF',
     parMoves: 9,
     size: 4,
@@ -218,13 +232,18 @@ export const PUZZLE_LEVELS: PuzzleLevelSpec[] = [
     id: 'storm-circuit',
     number: 3,
     title: 'Storm Spark Circuit',
+    titleId: 'Sirkuit Kilat Badai',
     episodeQuestion: 'Kenapa Ada Guntur dan Petir?',
     scienceFact:
       'Storm clouds build tiny electric charges that leap across paths to equalize energy in a bright flash.',
+    scienceFactId:
+      'Awan badai mengumpulkan muatan listrik yang meloncat menyusuri jalur hingga memancarkan kilatan cahaya terang.',
     sourceEmoji: '⚡',
     sourceLabel: 'Cloud Charge',
+    sourceLabelId: 'Muatan Awan',
     targetEmoji: '💡',
     targetLabel: 'Lab Lamp',
+    targetLabelId: 'Lampu Lab',
     themeColor: '#A855F7',
     parMoves: 10,
     size: 4,
@@ -264,13 +283,18 @@ export const PUZZLE_LEVELS: PuzzleLevelSpec[] = [
     id: 'color-mixer',
     number: 4,
     title: 'Color Lab Mixer',
+    titleId: 'Jalur Pencampur Warna',
     episodeQuestion: 'Kenapa Warna Bisa Dicampur?',
     scienceFact:
       'Mixing blue and yellow light filters absorbs red wavelengths so our eyes discover vibrant emerald green!',
+    scienceFactId:
+      'Mencampur warna biru dan kuning menyerap cahaya merah sehingga mata kita melihat hijau zamrud yang cerah!',
     sourceEmoji: '🎨',
     sourceLabel: 'Pigment Beam',
+    sourceLabelId: 'Sinar Pigmen',
     targetEmoji: '🧪',
     targetLabel: 'Emerald Flask',
+    targetLabelId: 'Tabung Hijau',
     themeColor: '#EC4899',
     parMoves: 13,
     size: 5,
@@ -318,13 +342,18 @@ export const PUZZLE_LEVELS: PuzzleLevelSpec[] = [
     id: 'moon-explorer',
     number: 5,
     title: 'Moon Rover Link',
+    titleId: 'Jalur Penjelajah Bulan',
     episodeQuestion: 'Kenapa Bulan Seolah Mengikuti Kita?',
     scienceFact:
       'Because the Moon orbits far from Earth, our viewing angle stays steady as we walk—helping explorers navigate!',
+    scienceFactId:
+      'Karena Bulan mengorbit jauh dari Bumi, sudut pandang kita tetap stabil saat berjalan—membantu penjelajah!',
     sourceEmoji: '🚀',
     sourceLabel: 'Launch Pad',
+    sourceLabelId: 'Landasan Roket',
     targetEmoji: '🌕',
     targetLabel: 'Moon Rover',
+    targetLabelId: 'Rover Bulan',
     themeColor: '#38BDF8',
     parMoves: 15,
     size: 5,

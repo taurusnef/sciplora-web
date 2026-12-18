@@ -1,12 +1,17 @@
-import { ExternalLink, FolderUp, Gamepad2, Globe, Puzzle } from 'lucide-react';
+import { ExternalLink, FolderUp, Gamepad2, Globe, Palette, Puzzle } from 'lucide-react';
 import { Suspense, lazy, useState, type FormEvent } from 'react';
+import type { DiscoveryPassportState } from '../data/discoveryPassport';
 import { validateWebExportUrl } from '../data/sciploraCatalog';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 
 const SciPloraCanvasGame = lazy(() =>
   import('./SciPloraCanvasGame').then((mod) => ({ default: mod.SciPloraCanvasGame }))
 );
 const SciPloraPuzzleGame = lazy(() =>
   import('./SciPloraPuzzleGame').then((mod) => ({ default: mod.SciPloraPuzzleGame }))
+);
+const ColorMixerGame = lazy(() =>
+  import('./ColorMixerGame').then((mod) => ({ default: mod.ColorMixerGame }))
 );
 
 function GameLoadingPlaceholder({ label }: { label: string }) {
@@ -19,20 +24,34 @@ function GameLoadingPlaceholder({ label }: { label: string }) {
 }
 
 interface SciPloraGameSectionProps {
+  lang: Language;
+  passport: DiscoveryPassportState;
   autostart?: boolean;
   isFullscreen: boolean;
   onSetFullscreen: (val: boolean) => void;
+  onStarlightProgress: (score: number, stagesCleared: number, won: boolean) => void;
+  onPuzzleSolved: (levelId: string, earnedRating: number) => void;
+  onColorChallengeSolved: (challengeId: string) => void;
+  onColorFreeMix: () => void;
 }
 
 export function SciPloraGameSection({
+  lang,
+  passport,
   autostart = false,
   isFullscreen,
   onSetFullscreen,
+  onStarlightProgress,
+  onPuzzleSolved,
+  onColorChallengeSolved,
+  onColorFreeMix,
 }: SciPloraGameSectionProps) {
-  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'web-export'>('playable');
+  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'color-mixer' | 'web-export'>('playable');
   const [exportInput, setExportInput] = useState('./game/index.html');
   const [activeExportUrl, setActiveExportUrl] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+
+  const t = TRANSLATIONS[lang].gameSection;
 
   const handleLoadExport = (e: FormEvent) => {
     e.preventDefault();
@@ -54,19 +73,19 @@ export function SciPloraGameSection({
         <div className="flex flex-col justify-between gap-5 sm:gap-6 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <p className="font-display text-sm font-bold text-[#F6C945]">
-              SciPlora: The Web Game Project
+              {t.eyebrow}
             </p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Play &amp; Host SciPlora Web Builds
+              {t.title}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-300">
-              Jump into the Starlight Lab adventure, solve Wonder Beam science puzzles with Phoebe, or switch to the Web Export Slot to launch your exported Unity, Godot, or HTML5 build.
+              {t.subtitle}
             </p>
           </div>
 
-          {/* Arcade Mode Segmented Tabs */}
+          {/* Arcade Mode Segmented Tabs (4 balanced mobile buttons in 2x2 grid) */}
           <div
-            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-white/10 bg-[#071120] p-1 sm:flex sm:w-auto sm:shrink-0 sm:items-center sm:p-1.5"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#071120] p-1.5 sm:flex sm:w-auto sm:flex-wrap sm:shrink-0 sm:items-center"
             role="tablist"
             aria-label="SciPlora game arcade modes"
           >
@@ -77,14 +96,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'playable'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('playable')}
-              className={`inline-flex min-h-[44px] sm:min-h-[40px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 py-2 sm:px-3.5 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors sm:whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 arcadeTab === 'playable'
                   ? 'bg-[#D81B60] text-white'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Play Starlight Lab</span>
+              <span>{t.tabStarlight}</span>
             </button>
 
             <button
@@ -94,14 +113,31 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'puzzle'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('puzzle')}
-              className={`inline-flex min-h-[44px] sm:min-h-[40px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 py-2 sm:px-3.5 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors sm:whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 arcadeTab === 'puzzle'
                   ? 'bg-[#F6C945] text-[#071120]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Puzzle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Science Puzzle</span>
+              <span>{t.tabPuzzle}</span>
+            </button>
+
+            <button
+              id="arcade-tab-color-mixer"
+              type="button"
+              role="tab"
+              aria-selected={arcadeTab === 'color-mixer'}
+              aria-controls="arcade-tabpanel"
+              onClick={() => setArcadeTab('color-mixer')}
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                arcadeTab === 'color-mixer'
+                  ? 'bg-[#2DD4BF] text-[#071120]'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.tabColorMixer}</span>
             </button>
 
             <button
@@ -111,14 +147,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'web-export'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('web-export')}
-              className={`inline-flex min-h-[44px] sm:min-h-[40px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 py-2 sm:px-3.5 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors sm:whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 arcadeTab === 'web-export'
                   ? 'bg-[#781FA2] text-white'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <FolderUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Web Export Slot</span>
+              <span>{t.tabWebExport}</span>
             </button>
           </div>
         </div>
@@ -131,16 +167,33 @@ export function SciPloraGameSection({
           className="mt-6 sm:mt-8"
         >
           {arcadeTab === 'playable' ? (
-            <Suspense fallback={<GameLoadingPlaceholder label="Loading Starlight Lab…" />}>
+            <Suspense fallback={<GameLoadingPlaceholder label={t.loadingStarlight} />}>
               <SciPloraCanvasGame
+                lang={lang}
+                starlightBestScore={passport.starlightBestScore}
+                starlightWon={passport.starlightWon}
                 autostart={autostart}
                 isFullscreen={isFullscreen}
                 onToggleFullscreen={() => onSetFullscreen(!isFullscreen)}
+                onStarlightProgress={onStarlightProgress}
               />
             </Suspense>
           ) : arcadeTab === 'puzzle' ? (
-            <Suspense fallback={<GameLoadingPlaceholder label="Loading Science Puzzle…" />}>
-              <SciPloraPuzzleGame />
+            <Suspense fallback={<GameLoadingPlaceholder label={t.loadingPuzzle} />}>
+              <SciPloraPuzzleGame
+                lang={lang}
+                progressByLevel={passport.puzzleStarsByLevel}
+                onPuzzleSolved={onPuzzleSolved}
+              />
+            </Suspense>
+          ) : arcadeTab === 'color-mixer' ? (
+            <Suspense fallback={<GameLoadingPlaceholder label={t.loadingColorMixer} />}>
+              <ColorMixerGame
+                lang={lang}
+                solvedChallenges={passport.colorChallengesSolved}
+                onChallengeSolved={onColorChallengeSolved}
+                onFreeMix={onColorFreeMix}
+              />
             </Suspense>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
@@ -163,10 +216,14 @@ export function SciPloraGameSection({
                         <Globe className="h-7 w-7" aria-hidden="true" />
                       </div>
                       <h3 className="mt-4 font-display text-lg sm:text-xl font-bold text-white">
-                        Ready for Your SciPlora Web Export
+                        {t.exportReadyTitle}
                       </h3>
                       <p className="mt-2 max-w-md text-xs sm:text-sm leading-relaxed text-slate-300">
-                        Place your exported HTML5/WebGL game files inside <code className="font-mono text-[#F6C945]">public/game/</code> and launch <code className="font-mono text-[#F6C945]">./game/index.html</code>, or paste a hosted build URL below.
+                        {t.exportReadyCopyPrefix}{' '}
+                        <code className="font-mono text-[#F6C945]">public/game/</code>{' '}
+                        {t.exportReadyCopyMid}{' '}
+                        <code className="font-mono text-[#F6C945]">./game/index.html</code>
+                        {t.exportReadyCopySuffix}
                       </p>
                     </div>
                   )}
@@ -178,16 +235,16 @@ export function SciPloraGameSection({
                 <div className="flex h-full flex-col justify-between rounded-2xl border border-white/15 bg-[#0F213B] p-5 sm:p-6">
                   <div>
                     <h3 className="font-display text-lg font-bold text-white">
-                      Launch Exported Build
+                      {t.exportPanelTitle}
                     </h3>
                     <p className="mt-1.5 text-sm text-slate-300">
-                      Test your Unity WebGL, Godot HTML5, or Construct/Phaser export directly inside this frame.
+                      {t.exportPanelCopy}
                     </p>
 
                     <form onSubmit={handleLoadExport} className="mt-4 space-y-3" noValidate>
                       <div>
                         <label htmlFor="web-export-url" className="block text-xs font-semibold text-slate-200">
-                          Game Build Path or URL
+                          {t.exportUrlLabel}
                         </label>
                         <input
                           id="web-export-url"
@@ -209,14 +266,14 @@ export function SciPloraGameSection({
                           type="submit"
                           className="min-h-[42px] flex-1 rounded-xl bg-[#2DD4BF] px-4 py-2 text-sm font-bold text-[#071120] hover:bg-[#5EEAD4] transition-colors cursor-pointer"
                         >
-                          Load Build
+                          {t.loadBuild}
                         </button>
                         {activeExportUrl && (
                           <a
                             href={activeExportUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="Open exported game in new tab"
+                            aria-label={t.openNewTab}
                             className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-white/20 px-3 text-slate-200 hover:bg-white/10"
                           >
                             <ExternalLink className="h-4 w-4" />
@@ -227,10 +284,10 @@ export function SciPloraGameSection({
                   </div>
 
                   <div className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-300 space-y-2">
-                    <p className="font-semibold text-[#F6C945]">Export Tips for Web:</p>
-                    <p>1. Export with relative asset paths and gzip/brotli disabled or standard HTTP headers.</p>
-                    <p>2. Copy the folder containing <code className="font-mono text-white">index.html</code> into <code className="font-mono text-white">public/game/</code>.</p>
-                    <p>3. Click Load Build above to playtest inside the SciPlora portal.</p>
+                    <p className="font-semibold text-[#F6C945]">{t.exportTipsTitle}</p>
+                    <p>{t.exportTip1}</p>
+                    <p>{t.exportTip2}</p>
+                    <p>{t.exportTip3}</p>
                   </div>
                 </div>
               </div>

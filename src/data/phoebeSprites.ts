@@ -14,12 +14,14 @@ export interface PhoebeSpriteAsset {
   srcSmall: string;
   /** Responsive srcset combining 320w and 640w optimized WebP assets. */
   srcSet: string;
-  /** Original full-resolution PNG backup (1664x2496 RGBA). */
+  /** Secondary fallback URL pointing to compact 320x480 WebP asset. */
   fallbackSrc: string;
   width: number;
   height: number;
   label: string;
+  labelId: string;
   alt: string;
+  altId: string;
 }
 
 export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
@@ -31,7 +33,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Discover',
+    labelId: 'Temukan',
     alt: 'Phoebe pointing excitedly toward a new science discovery',
+    altId: 'Phoebe menunjuk antusias ke arah penemuan sains baru',
   },
   aha: {
     src: '/assets/optimized/phoebe_aha.webp',
@@ -41,7 +45,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Science Idea',
+    labelId: 'Ide Sains',
     alt: 'Phoebe raising a finger with a bright science idea',
+    altId: 'Phoebe mengangkat jari dengan ide sains cemerlang',
   },
   welcome: {
     src: '/assets/optimized/phoebe_welcome.webp',
@@ -51,7 +57,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Welcome',
+    labelId: 'Halo',
     alt: 'Phoebe smiling with open hands welcoming young explorers',
+    altId: 'Phoebe tersenyum lebar menyambut penjelajah cilik',
   },
   happy: {
     src: '/assets/optimized/phoebe_happy.webp',
@@ -61,7 +69,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Celebrate',
+    labelId: 'Rayakan',
     alt: 'Phoebe smiling joyfully with closed eyes',
+    altId: 'Phoebe tersenyum ceria merayakan penemuan baru',
   },
   present: {
     src: '/assets/optimized/phoebe_present.webp',
@@ -71,7 +81,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Explain',
+    labelId: 'Jelaskan',
     alt: 'Phoebe presenting a science concept',
+    altId: 'Phoebe menjelaskan konsep sains dengan ramah',
   },
   gentle: {
     src: '/assets/optimized/phoebe_gentle.webp',
@@ -81,7 +93,9 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Curious',
+    labelId: 'Penasaran',
     alt: 'Phoebe standing gently with hands clasped',
+    altId: 'Phoebe berdiri lembut dengan tangan terkatup penasaran',
   },
   neutral: {
     src: '/assets/optimized/phoebe_neutral.webp',
@@ -91,6 +105,8 @@ export const PHOEBE_SPRITES: Record<PhoebePose, PhoebeSpriteAsset> = {
     width: 640,
     height: 960,
     label: 'Ready',
+    labelId: 'Siap',
     alt: 'Phoebe standing ready in her pink collared dress and purple backpack',
+    altId: 'Phoebe siap bertualang dengan gaun merah muda dan ransel ungu',
   },
 };

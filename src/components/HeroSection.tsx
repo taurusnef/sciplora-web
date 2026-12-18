@@ -2,19 +2,22 @@ import { Gamepad2, Play } from 'lucide-react';
 import { useState } from 'react';
 import { PHOEBE_SPRITES, type PhoebePose } from '../data/phoebeSprites';
 import { SCIPLORA_CHANNEL } from '../data/sciploraCatalog';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 import { AnimatedSkyBackdrop } from './AnimatedSkyBackdrop';
 import { SciPloraLogo } from './SciPloraLogo';
 import { SocialLinksRow } from './SocialLinks';
 
 interface HeroSectionProps {
+  lang: Language;
   onPlayGame: () => void;
 }
 
 const HERO_POSES: PhoebePose[] = ['point', 'aha', 'welcome', 'happy'];
 
-export function HeroSection({ onPlayGame }: HeroSectionProps) {
+export function HeroSection({ lang, onPlayGame }: HeroSectionProps) {
   const [poseIdx, setPoseIdx] = useState(0);
   const [fallbackPoses, setFallbackPoses] = useState<Partial<Record<PhoebePose, boolean>>>({});
+  const t = TRANSLATIONS[lang].hero;
   const currentPose = HERO_POSES[poseIdx];
   const sprite = PHOEBE_SPRITES[currentPose];
   const useFallback = Boolean(fallbackPoses[currentPose]);
@@ -42,11 +45,11 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
               className="font-display text-[28px] font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[42px]"
               style={{ textWrap: 'balance' }}
             >
-              Curious Science Adventures with Phoebe
+              {t.title}
             </h1>
 
             <p className="mt-3 sm:mt-4 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-lg">
-              {SCIPLORA_CHANNEL.summary}
+              {lang === 'id' ? t.summary : SCIPLORA_CHANNEL.summary}
             </p>
 
             <div className="mt-5 sm:mt-7 grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3.5">
@@ -55,7 +58,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#F6C945] px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold text-[#0B192C] shadow-sm hover:bg-[#FDE047] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Play className="h-4 w-4 fill-current shrink-0" aria-hidden="true" />
-                <span>Watch Playlists</span>
+                <span>{t.watchPlaylists}</span>
               </a>
 
               <button
@@ -64,18 +67,18 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 sm:px-6 py-3 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C945]"
               >
                 <Gamepad2 className="h-4 w-4 text-[#2DD4BF] shrink-0" aria-hidden="true" />
-                <span>Play SciPlora Game</span>
+                <span>{t.playGame}</span>
               </button>
             </div>
 
             {/* Clean channel summary & official social channels */}
             <div className="mt-6 w-full space-y-3 border-t border-white/10 pt-4 sm:mt-7 sm:pt-5">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-300 tabular-nums">
-                <span>28 Science Episodes</span>
+                <span>{t.episodesStat}</span>
                 <span aria-hidden="true" className="text-slate-500">·</span>
-                <span>4 Playlists</span>
+                <span>{t.playlistsStat}</span>
                 <span aria-hidden="true" className="text-slate-500">·</span>
-                <span>Ages 3–5 Safe</span>
+                <span>{t.ageStat}</span>
               </div>
               <SocialLinksRow tone="dark" />
             </div>
@@ -155,7 +158,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={cyclePose}
-                aria-label={`Phoebe (${sprite.label} pose) — click to switch pose`}
+                aria-label={`Phoebe (${lang === 'id' ? sprite.labelId : sprite.label}) — ${t.switchPoseAria}`}
                 className="animate-float-slow relative z-10 flex h-[90%] sm:h-[88%] items-end justify-center px-6 pb-2.5 sm:pb-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C945]"
               >
                 <img
@@ -170,7 +173,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
                   onError={() =>
                     setFallbackPoses((prev) => ({ ...prev, [currentPose]: true }))
                   }
-                  alt={sprite.alt}
+                  alt={lang === 'id' ? sprite.altId : sprite.alt}
                   className="h-full w-auto max-w-none object-contain drop-shadow-[0_14px_24px_rgba(7,16,32,0.65)] transition-transform duration-200 hover:scale-[1.03]"
                 />
               </button>
@@ -190,7 +193,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      {PHOEBE_SPRITES[poseKey].label}
+                      {lang === 'id' ? PHOEBE_SPRITES[poseKey].labelId : PHOEBE_SPRITES[poseKey].label}
                     </button>
                   );
                 })}
@@ -198,7 +201,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
             </div>
 
             {/* Mobile & Tablet Pose Selector Bar (cleanly below stage, never overlaps Phoebe's hair) */}
-            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:hidden" aria-label="Switch Phoebe pose">
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:hidden" aria-label={t.switchPoseAria}>
               {HERO_POSES.map((poseKey, idx) => {
                 const active = idx === poseIdx;
                 return (
@@ -212,7 +215,7 @@ export function HeroSection({ onPlayGame }: HeroSectionProps) {
                         : 'border-white/15 bg-[#071120]/70 text-slate-200 hover:bg-white/10'
                     }`}
                   >
-                    {PHOEBE_SPRITES[poseKey].label}
+                    {lang === 'id' ? PHOEBE_SPRITES[poseKey].labelId : PHOEBE_SPRITES[poseKey].label}
                   </button>
                 );
               })}

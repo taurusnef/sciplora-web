@@ -1,5 +1,10 @@
 import { Lightbulb, RotateCcw, Sparkles, Star, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import {
+  SCIPLORA_BADGES,
+  computeUnlockedBadges,
+  createEmptyPassport,
+} from '../data/discoveryPassport';
 import { PHOEBE_SPRITES } from '../data/phoebeSprites';
 import {
   PUZZLE_LEVELS,
@@ -12,21 +17,12 @@ import {
   type PuzzleTile,
 } from '../game/puzzleEngine';
 import { gameAudio } from '../game/sound';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
+import { ReadAloudButton } from './ReadAloudButton';
 
 const PUZZLE_PROGRESS_KEY = 'sciplora_puzzle_progress_v1';
 
 type ProgressMap = Record<string, number>;
-
-function loadPuzzleProgress(): ProgressMap {
-  try {
-    const raw = window.localStorage.getItem(PUZZLE_PROGRESS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as ProgressMap) : {};
-  } catch {
-    return {};
-  }
-}
 
 function savePuzzleProgress(progress: ProgressMap) {
   try {
@@ -171,17 +167,28 @@ function PuzzleTileVisual({
   );
 }
 
-export function SciPloraPuzzleGame() {
+interface SciPloraPuzzleGameProps {
+  lang: Language;
+  progressByLevel: ProgressMap;
+  onPuzzleSolved: (levelId: string, earnedRating: number) => void;
+}
+
+export function SciPloraPuzzleGame({
+  lang,
+  progressByLevel,
+  onPuzzleSolved,
+}: SciPloraPuzzleGameProps) {
   const [puzzle, setPuzzle] = useState<PuzzleState>(() => createPuzzleLevel(0));
-  const [progress, setProgress] = useState<ProgressMap>(() => loadPuzzleProgress());
   const [muted, setMuted] = useState(false);
   const [usePhoebeFallback, setUsePhoebeFallback] = useState(false);
+
+  const t = TRANSLATIONS[lang].puzzleGame;
 
   useEffect(() => {
     gameAudio.muted = muted;
   }, [muted]);
 
-  const totalEarnedStars = Object.values(progress).reduce((sum, s) => sum + s, 0);
+  const totalEarnedStars = Object.values(progressByLevel).reduce((sum, s) => sum + s, 0);
   const maxTotalStars = PUZZLE_LEVELS.length * 3;
 
   const handleSelectLevel = (idx: number) => {
@@ -198,12 +205,9 @@ export function SciPloraPuzzleGame() {
 
     if (!prevSolved && next.solved) {
       gameAudio.playVictory();
-      setProgress((prev) => {
-        const bestForLevel = Math.max(prev[next.level.id] ?? 0, next.earnedRating);
-        const updated = { ...prev, [next.level.id]: bestForLevel };
-        savePuzzleProgress(updated);
-        return updated;
-      });
+      const bestForLevel = Math.max(progressByLevel[next.level.id] ?? 0, next.earnedRating);
+      savePuzzleProgress({ ...progressByLevel, [next.level.id]: bestForLevel });
+      onPuzzleSolved(next.level.id, next.earnedRating);
     } else if (next.starsLit > prevStars) {
       gameAudio.playShield();
     } else {
@@ -230,7 +234,16 @@ export function SciPloraPuzzleGame() {
       ? PHOEBE_SPRITES.aha
       : PHOEBE_SPRITES.point;
 
-  const levelBestStars = progress[puzzle.level.id] ?? 0;
+  const levelBestStars = progressByLevel[puzzle.level.id] ?? 0;
+  const sourceLabel = lang === 'id' ? puzzle.level.sourceLabelId : puzzle.level.sourceLabel;
+  const targetLabel = lang === 'id' ? puzzle.level.targetLabelId : puzzle.level.targetLabel;
+  const levelTitle = lang === 'id' ? puzzle.level.titleId : puzzle.level.title;
+  const scienceFact = lang === 'id' ? puzzle.level.scienceFactId : puzzle.level.scienceFact;
+  const unlockedPuzzleBadges = computeUnlockedBadges({
+    ...createEmptyPassport(),
+    puzzleStarsByLevel: progressByLevel,
+  });
+  const puzzleBadges = SCIPLORA_BADGES.filter((b) => b.gameScope === 'puzzle');
 
   return (
     <div
@@ -239,10 +252,10 @@ export function SciPloraPuzzleGame() {
     >
       {/* Top Bar: Stage Selector & Telemetry */}
       <div className="flex flex-col gap-3 sm:gap-4 border-b border-white/10 pb-3.5 sm:pb-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center" role="tablist" aria-label="Science puzzle stages">
+        <div className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center" role="tablist" aria-label={t.stagesLabel}>
           {PUZZLE_LEVELS.map((lvl, idx) => {
             const active = idx === puzzle.levelIndex;
-            const stars = progress[lvl.id] ?? 0;
+            const stars = progressByLevel[lvl.id] ?? 0;
             return (
               <button
                 key={lvl.id}
@@ -259,8 +272,8 @@ export function SciPloraPuzzleGame() {
                 }`}
               >
                 <span>
-                  <span className="sm:hidden">S{lvl.number}</span>
-                  <span className="hidden sm:inline">Stage {lvl.number}</span>
+                  <span className="sm:hidden">{t.stageShort(lvl.number)}</span>
+                  <span className="hidden sm:inline">{t.stageLong(lvl.number)}</span>
                 </span>
                 {stars > 0 && (
                   <span
@@ -280,21 +293,21 @@ export function SciPloraPuzzleGame() {
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="flex w-full sm:w-auto items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-white/10 bg-[#071120]/80 px-3 py-2 sm:py-1.5 text-xs font-semibold">
             <span className="text-slate-400">
-              Moves:{' '}
+              {t.moves}{' '}
               <strong className="font-mono text-white tabular-nums" data-testid="puzzle-moves">
                 {puzzle.moves}
               </strong>
             </span>
             <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
             <span className="text-slate-400">
-              Stars:{' '}
+              {t.stars}{' '}
               <strong className="font-mono text-[#F6C945] tabular-nums" data-testid="puzzle-stars">
                 {puzzle.starsLit}/{puzzle.starsTotal}
               </strong>
             </span>
             <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
             <span className="text-slate-400">
-              Total:{' '}
+              {t.total}{' '}
               <strong className="font-mono text-[#2DD4BF] tabular-nums">
                 {totalEarnedStars}/{maxTotalStars}★
               </strong>
@@ -309,7 +322,7 @@ export function SciPloraPuzzleGame() {
               className="inline-flex min-h-[42px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-[#F6C945]/40 bg-[#F6C945]/10 px-3 py-1.5 text-xs font-bold text-[#F6C945] hover:bg-[#F6C945]/20 disabled:opacity-40 cursor-pointer"
             >
               <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Hint</span>
+              <span>{t.hint}</span>
             </button>
 
             <button
@@ -318,7 +331,7 @@ export function SciPloraPuzzleGame() {
               className="inline-flex min-h-[42px] sm:min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset</span>
+              <span>{t.reset}</span>
             </button>
 
             <button
@@ -344,11 +357,11 @@ export function SciPloraPuzzleGame() {
         <div className="flex flex-col items-center lg:col-span-7">
           <div className="mb-2.5 sm:mb-3 flex w-full max-w-[420px] items-center justify-between gap-2 text-xs font-semibold text-slate-300">
             <span className="truncate">
-              {puzzle.level.sourceEmoji} {puzzle.level.sourceLabel}
+              {puzzle.level.sourceEmoji} {sourceLabel}
             </span>
-            <span className="hidden sm:inline text-slate-400">Tap tiles to rotate 90°</span>
+            <span className="hidden sm:inline text-slate-400">{t.tapHintDesktop}</span>
             <span className="truncate text-right">
-              {puzzle.level.targetEmoji} {puzzle.level.targetLabel}
+              {puzzle.level.targetEmoji} {targetLabel}
             </span>
           </div>
 
@@ -405,21 +418,21 @@ export function SciPloraPuzzleGame() {
             })}
           </div>
           <p className="mt-2 text-center text-[11px] font-medium text-slate-400 sm:hidden">
-            Tap any pipe tile to rotate it 90°
+            {t.tapHintMobile}
           </p>
         </div>
 
         {/* Right: Phoebe Science Companion & Discovery Result */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 space-y-4">
           <div className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0B192C]/90 p-4 sm:p-6">
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#2DD4BF]">
-                    Stage {puzzle.level.number} of {PUZZLE_LEVELS.length} · Wonder Beam Puzzle
+                    {t.stageBanner(puzzle.level.number, PUZZLE_LEVELS.length)}
                   </p>
                   <h3 className="mt-1 font-display text-xl sm:text-2xl font-extrabold text-white">
-                    {puzzle.level.title}
+                    {levelTitle}
                   </h3>
                 </div>
 
@@ -437,7 +450,7 @@ export function SciPloraPuzzleGame() {
               </div>
 
               <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#F6C945]">
-                Episode theme: <span lang="id">{puzzle.level.episodeQuestion}</span>
+                {t.episodeTheme} <span lang="id">{puzzle.level.episodeQuestion}</span>
               </p>
 
               {/* Phoebe Sprite Card */}
@@ -449,28 +462,54 @@ export function SciPloraPuzzleGame() {
                   loading="lazy"
                   decoding="async"
                   onError={() => setUsePhoebeFallback(true)}
-                  alt={phoebePose.alt}
+                  alt={lang === 'id' ? phoebePose.altId : phoebePose.alt}
                   className="h-20 sm:h-24 w-auto shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(7,16,32,0.7)]"
                 />
-                <div className="text-xs sm:text-sm leading-relaxed text-slate-200">
+                <div className="min-w-0 flex-1 text-xs sm:text-sm leading-relaxed text-slate-200">
                   {puzzle.solved ? (
                     <div>
-                      <p className="flex items-center gap-1.5 font-display font-bold text-[#F6C945]">
-                        <Sparkles className="h-4 w-4" aria-hidden="true" />
-                        <span>Discovery Complete!</span>
-                      </p>
-                      <p className="mt-1 text-xs text-slate-200">{puzzle.level.scienceFact}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="flex items-center gap-1.5 font-display font-bold text-[#F6C945]">
+                          <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{t.discoveryComplete}</span>
+                        </p>
+                        <ReadAloudButton
+                          id={`puzzle-fact-${puzzle.level.id}`}
+                          text={`${t.discoveryComplete} ${scienceFact}`}
+                          lang={lang}
+                          tone="dark"
+                          compact
+                          testId="puzzle-read-aloud-btn"
+                        />
+                      </div>
+                      <p className="mt-1 text-xs text-slate-200">{scienceFact}</p>
                     </div>
-                  ) : puzzle.hintTileIndex !== null ? (
-                    <p>
-                      Phoebe says: <strong className="text-[#F6C945]">Look at the glowing gold tile</strong>—try rotating it to line up the beam!
-                    </p>
                   ) : (
-                    <p>
-                      Connect <strong className="text-white">{puzzle.level.sourceLabel}</strong> to{' '}
-                      <strong className="text-white">{puzzle.level.targetLabel}</strong> and light up all{' '}
-                      <strong className="text-[#F6C945]">{puzzle.starsTotal} Discovery Stars</strong> along the way!
-                    </p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        {puzzle.hintTileIndex !== null ? (
+                          <p>
+                            {t.hintPromptPrefix}{' '}
+                            <strong className="text-[#F6C945]">{t.hintPromptBold}</strong>{' '}
+                            {t.hintPromptSuffix}
+                          </p>
+                        ) : (
+                          <p>{t.connectPrompt(sourceLabel, targetLabel, puzzle.starsTotal)}</p>
+                        )}
+                      </div>
+                      <ReadAloudButton
+                        id={`puzzle-prompt-${puzzle.level.id}`}
+                        text={
+                          puzzle.hintTileIndex !== null
+                            ? `${t.hintPromptPrefix} ${t.hintPromptBold} ${t.hintPromptSuffix}`
+                            : t.connectPrompt(sourceLabel, targetLabel, puzzle.starsTotal)
+                        }
+                        lang={lang}
+                        tone="dark"
+                        compact
+                        testId="puzzle-read-aloud-btn"
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -490,7 +529,7 @@ export function SciPloraPuzzleGame() {
                     />
                   ))}
                   <span className="ml-2 text-xs font-semibold text-slate-300">
-                    {puzzle.moves} moves (Par {puzzle.level.parMoves})
+                    {t.movesSummary(puzzle.moves, puzzle.level.parMoves)}
                   </span>
                 </div>
 
@@ -500,22 +539,59 @@ export function SciPloraPuzzleGame() {
                     onClick={handleReset}
                     className="min-h-[42px] sm:min-h-[40px] rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
                   >
-                    Replay
+                    {t.replay}
                   </button>
                   <button
                     type="button"
                     onClick={handleNextLevel}
                     className="min-h-[42px] sm:min-h-[40px] rounded-xl bg-[#D81B60] px-4 py-2 text-xs font-bold text-white hover:bg-[#BE185D] cursor-pointer"
                   >
-                    {puzzle.levelIndex < PUZZLE_LEVELS.length - 1 ? 'Next Puzzle' : 'Stage 1'}
+                    {puzzle.levelIndex < PUZZLE_LEVELS.length - 1 ? t.nextPuzzle : t.stageOne}
                   </button>
                 </div>
               </div>
             ) : (
               <p className="mt-4 sm:mt-5 border-t border-white/10 pt-3.5 sm:pt-4 text-xs text-slate-400">
-                Tip: Complete the path within {puzzle.level.parMoves + 4} moves with all stars lit to earn 3 Gold Stars.
+                {t.tipLine(puzzle.level.parMoves + 4)}
               </p>
             )}
+          </div>
+
+          {/* Science Puzzle Star Badges Strip */}
+          <div className="rounded-2xl border border-white/15 bg-[#0B192C]/90 p-4">
+            <p className="font-display text-xs font-bold uppercase tracking-wider text-[#F6C945]">
+              {t.badgesHeading}
+            </p>
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {puzzleBadges.map((badge) => {
+                const earned = unlockedPuzzleBadges.has(badge.id);
+                return (
+                  <div
+                    key={badge.id}
+                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs ${
+                      earned
+                        ? 'border-[#F6C945]/50 bg-[#F6C945]/10 text-white'
+                        : 'border-white/10 bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    <span className={`text-lg ${earned ? '' : 'grayscale opacity-50'}`} aria-hidden="true">
+                      {badge.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold leading-snug">
+                        {lang === 'id' ? badge.titleId : badge.titleEn}
+                      </p>
+                      <p className="text-[11px] leading-snug opacity-80">
+                        {lang === 'id' ? badge.descId : badge.descEn}
+                      </p>
+                    </div>
+                    {earned && (
+                      <Star className="h-4 w-4 shrink-0 fill-[#F6C945] text-[#F6C945]" aria-hidden="true" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

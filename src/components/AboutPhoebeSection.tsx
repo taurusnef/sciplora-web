@@ -2,29 +2,19 @@ import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { PHOEBE_SPRITES, type PhoebePose } from '../data/phoebeSprites';
 import { SCIPLORA_CHANNEL, SCIPLORA_SOCIAL_LINKS } from '../data/sciploraCatalog';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 import { SocialPlatformIcon } from './SocialLinks';
 
-const PILLARS: Array<{ title: string; copy: string; pose: PhoebePose }> = [
-  {
-    title: '01. Play',
-    copy: 'Interactive adventures and hands-on questions designed around kids’ natural play.',
-    pose: 'happy',
-  },
-  {
-    title: '02. Explore',
-    copy: 'Real phenomena from sky, animals, bubbles, and the human body explained clearly.',
-    pose: 'point',
-  },
-  {
-    title: '03. Discover',
-    copy: 'Bite-sized under-one-minute episodes that leave young explorers eager to observe more.',
-    pose: 'aha',
-  },
-];
+const PILLAR_POSES: PhoebePose[] = ['happy', 'point', 'aha'];
 
-export function AboutPhoebeSection() {
+interface AboutPhoebeSectionProps {
+  lang: Language;
+}
+
+export function AboutPhoebeSection({ lang }: AboutPhoebeSectionProps) {
   const [selectedPose, setSelectedPose] = useState<PhoebePose>('welcome');
   const [fallbackPoses, setFallbackPoses] = useState<Partial<Record<PhoebePose, boolean>>>({});
+  const t = TRANSLATIONS[lang].about;
   const sprite = PHOEBE_SPRITES[selectedPose];
   const useFallback = Boolean(fallbackPoses[selectedPose]);
 
@@ -60,7 +50,7 @@ export function AboutPhoebeSection() {
                   onError={() =>
                     setFallbackPoses((prev) => ({ ...prev, [selectedPose]: true }))
                   }
-                  alt={sprite.alt}
+                  alt={lang === 'id' ? sprite.altId : sprite.alt}
                   className="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.18)]"
                 />
               </div>
@@ -79,7 +69,7 @@ export function AboutPhoebeSection() {
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
-                      {PHOEBE_SPRITES[poseKey].label}
+                      {lang === 'id' ? PHOEBE_SPRITES[poseKey].labelId : PHOEBE_SPRITES[poseKey].label}
                     </button>
                   );
                 })}
@@ -90,23 +80,25 @@ export function AboutPhoebeSection() {
           {/* Story & Channel Info */}
           <div className="lg:col-span-7">
             <p className="font-display text-sm font-bold text-[#781FA2]">
-              Meet Your Science Guide
+              {t.eyebrow}
             </p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Learning Made Cheerful for Ages 3–5
+              {t.title}
             </h2>
             <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-slate-600">
-              On <strong className="font-semibold text-slate-900">{SCIPLORA_CHANNEL.name}</strong>, Phoebe turns everyday curiosity into short, joyful stories. From why rainbows bend sunlight to how little seeds wake up and grow, every episode is crafted to feel safe, warm, and spark wonder at home or in preschool.
+              {t.bodyStart} <strong className="font-semibold text-slate-900">{SCIPLORA_CHANNEL.name}</strong>
+              {t.bodyEnd}
             </p>
 
             <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-3 sm:gap-4 border-t border-slate-200 pt-5 sm:pt-6 sm:grid-cols-3">
-              {PILLARS.map((pillar) => {
-                const isSelected = selectedPose === pillar.pose;
+              {t.pillars.map((pillar, idx) => {
+                const pose = PILLAR_POSES[idx];
+                const isSelected = selectedPose === pose;
                 return (
                   <button
                     key={pillar.title}
                     type="button"
-                    onClick={() => setSelectedPose(pillar.pose)}
+                    onClick={() => setSelectedPose(pose)}
                     className={`rounded-xl border p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-[#781FA2] bg-[#781FA2]/5'
@@ -128,7 +120,7 @@ export function AboutPhoebeSection() {
                 className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#D81B60] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#BE185D] transition-colors whitespace-nowrap"
               >
                 <SocialPlatformIcon id="youtube" className="h-4 w-4 shrink-0" />
-                <span>Subscribe on YouTube</span>
+                <span>{t.subscribeYouTube}</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">

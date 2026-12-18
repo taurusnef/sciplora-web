@@ -21,6 +21,7 @@ export interface Collectible {
   collected: boolean;
   bobPhase: number;
   factText: string;
+  factTextId: string;
 }
 
 export interface Hazard {
@@ -79,6 +80,7 @@ export interface GameEvent {
   type: 'jump' | 'land' | 'collect' | 'hurt' | 'shield' | 'victory' | 'defeat';
   value?: number;
   factText?: string;
+  factTextId?: string;
   x?: number;
   y?: number;
   color?: string;
@@ -100,6 +102,7 @@ export interface GameWorld {
   hitstopTimer: number;
   trauma: number;
   activeFact: string;
+  activeFactId: string;
   factTimer: number;
   player: PlayerState;
   platforms: Platform[];
@@ -126,6 +129,17 @@ const SCIENCE_FACTS = [
   'Honeybees turn flower nectar into sweet golden honey!',
   'Fish breathe dissolved oxygen from water using feathery gills.',
   'Gecko toes grip walls using millions of microscopic hairs!',
+];
+
+const SCIENCE_FACTS_ID = [
+  'Pelangi muncul saat sinar matahari membelok di dalam tetes hujan kecil!',
+  'Gelembung sabun berbentuk bulat agar bisa menahan udara dengan tegangan permukaan terkecil.',
+  'Molekul udara menyebarkan cahaya biru matahari ke seluruh langit!',
+  'Biji tanaman bangun saat terkena air dan tumbuh menuju sinar matahari.',
+  'Bulan tampak mengikuti kita karena jaraknya sangat jauh dari Bumi!',
+  'Lebah madu mengubah nektar bunga menjadi madu keemasan yang manis!',
+  'Ikan menghirup oksigen terlarut dari air menggunakan insang berbulu halusnya.',
+  'Jari cicak menempel di dinding memakai jutaan rambut mikroskopis!',
 ];
 
 export function createInitialPlatforms(): Platform[] {
@@ -162,6 +176,7 @@ export function createLevelCollectibles(level: number): Collectible[] {
     collected: false,
     bobPhase: idx * 0.7,
     factText: SCIENCE_FACTS[(idx + level) % SCIENCE_FACTS.length],
+    factTextId: SCIENCE_FACTS_ID[(idx + level) % SCIENCE_FACTS_ID.length],
   }));
 }
 
@@ -248,6 +263,7 @@ export function createGameWorld(bestScore = 0, phase: GamePhase = 'title'): Game
     hitstopTimer: 0,
     trauma: 0,
     activeFact: 'Help Phoebe collect Discovery Stars and Rainbow Prisms!',
+    activeFactId: 'Bantu Phoebe mengumpulkan Bintang Penemuan dan Prisma Pelangi!',
     factTimer: 4,
     player: {
       x: 130,
@@ -455,6 +471,7 @@ export function stepGameWorld(
           type: 'shield',
           value: points,
           factText: item.factText,
+          factTextId: item.factTextId,
           x: item.x,
           y: item.y,
           color: '#2DD4BF',
@@ -464,12 +481,14 @@ export function stepGameWorld(
           type: 'collect',
           value: points,
           factText: item.factText,
+          factTextId: item.factTextId,
           x: item.x,
           y: item.y,
           color: item.kind === 'prism' ? '#E91E63' : '#F6C945',
         });
       }
       world.activeFact = item.factText;
+      world.activeFactId = item.factTextId;
       world.factTimer = 4.5;
     }
   }
@@ -487,6 +506,7 @@ export function stepGameWorld(
       world.hazards = createLevelHazards(world.level);
       p.invulnTimer = 1.6;
       world.activeFact = 'Stage 2: Meteor Shower Lab! Collect all 10 discoveries!';
+      world.activeFactId = 'Tahap 2: Lab Hujan Meteor! Kumpulkan 10 penemuan!';
       world.factTimer = 4.5;
       world.hitstopTimer = 0.06;
       world.events.push({ type: 'collect', value: 300, x: px, y: py, color: '#2DD4BF' });

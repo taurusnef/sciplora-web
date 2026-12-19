@@ -197,7 +197,7 @@ export function EpisodesExplorer({
   const watchedSet = new Set(passport.watchedVideoIds);
 
   return (
-    <section id="episodes" className="border-t border-slate-200 bg-white py-12 text-slate-900 sm:py-20">
+    <section id="episodes" className="scroll-mt-20 border-t border-slate-200 bg-white py-12 text-slate-900 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:gap-6 lg:flex-row lg:items-end">
           <div>

@@ -29,7 +29,7 @@ export function HeroSection({ lang, onPlayGame }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-gradient-to-b from-[#0B192C] via-[#102240] to-[#13294B] py-8 sm:py-16 lg:py-20"
+      className="scroll-mt-16 relative overflow-hidden bg-gradient-to-b from-[#0B192C] via-[#102240] to-[#13294B] py-8 sm:py-16 lg:py-20"
     >
       <AnimatedSkyBackdrop />
 

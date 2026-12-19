@@ -265,7 +265,7 @@ export function PlaylistsSection({
                     <span aria-hidden="true">·</span>
 
                     <span>
-                      {t.playingSelected}
+                      {activeVideoId === playerVideoId ? t.playingSelected : t.tapToPlay}
                     </span>
 
                   </div>

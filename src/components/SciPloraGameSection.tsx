@@ -1,4 +1,4 @@
-import { ExternalLink, FolderUp, Gamepad2, Globe, Palette, Puzzle } from 'lucide-react';
+import { ExternalLink, FolderUp, Gamepad2, Globe, Magnet, Palette, Puzzle } from 'lucide-react';
 import { Suspense, lazy, useState, type FormEvent } from 'react';
 import type { DiscoveryPassportState } from '../data/discoveryPassport';
 import { validateWebExportUrl } from '../data/sciploraCatalog';
@@ -12,6 +12,9 @@ const SciPloraPuzzleGame = lazy(() =>
 );
 const ColorMixerGame = lazy(() =>
   import('./ColorMixerGame').then((mod) => ({ default: mod.ColorMixerGame }))
+);
+const MagnetDetectiveGame = lazy(() =>
+  import('./MagnetDetectiveGame').then((mod) => ({ default: mod.MagnetDetectiveGame }))
 );
 
 function GameLoadingPlaceholder({ label }: { label: string }) {
@@ -46,7 +49,7 @@ export function SciPloraGameSection({
   onColorChallengeSolved,
   onColorFreeMix,
 }: SciPloraGameSectionProps) {
-  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'color-mixer' | 'web-export'>('playable');
+  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'color-mixer' | 'magnet' | 'web-export'>('playable');
   const [exportInput, setExportInput] = useState('./game/index.html');
   const [activeExportUrl, setActiveExportUrl] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -141,6 +144,23 @@ export function SciPloraGameSection({
             </button>
 
             <button
+              id="arcade-tab-magnet"
+              type="button"
+              role="tab"
+              aria-selected={arcadeTab === 'magnet'}
+              aria-controls="arcade-tabpanel"
+              onClick={() => setArcadeTab('magnet')}
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                arcadeTab === 'magnet'
+                  ? 'bg-[#F472B6] text-[#071120]'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Magnet className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.tabMagnet}</span>
+            </button>
+
+            <button
               id="arcade-tab-web-export"
               type="button"
               role="tab"
@@ -194,6 +214,10 @@ export function SciPloraGameSection({
                 onChallengeSolved={onColorChallengeSolved}
                 onFreeMix={onColorFreeMix}
               />
+            </Suspense>
+          ) : arcadeTab === 'magnet' ? (
+            <Suspense fallback={<GameLoadingPlaceholder label={t.loadingMagnet} />}>
+              <MagnetDetectiveGame lang={lang} />
             </Suspense>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">

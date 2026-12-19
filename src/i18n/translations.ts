@@ -133,10 +133,12 @@ export interface TranslationStrings {
     tabStarlight: string;
     tabPuzzle: string;
     tabColorMixer: string;
+    tabMagnet: string;
     tabWebExport: string;
     loadingStarlight: string;
     loadingPuzzle: string;
     loadingColorMixer: string;
+    loadingMagnet: string;
     exportReadyTitle: string;
     exportReadyCopyPrefix: string;
     exportReadyCopyMid: string;
@@ -227,6 +229,25 @@ export interface TranslationStrings {
     nextChallenge: string;
     episodeLinkNote: string;
     badgesHeading: string;
+  };
+  magnetGame: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    progress: (current: number, total: number) => string;
+    magnet: string;
+    prompt: string;
+    pulls: string;
+    stays: string;
+    correct: string;
+    tryAgain: string;
+    next: string;
+    results: string;
+    score: (score: number, total: number) => string;
+    scienceFact: string;
+    closingFact: string;
+    playAgain: string;
+    starsLabel: (score: number, total: number) => string;
   };
   about: {
     eyebrow: string;
@@ -359,14 +380,16 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       eyebrow: 'SciPlora: The Web Game Project',
       title: 'Play & Host SciPlora Web Builds',
       subtitle:
-        'Jump into Starlight Lab, solve Wonder Beam puzzles, mix colors in Phoebe’s Color Lab, or load your own exported Unity, Godot, or HTML5 game build.',
+        'Jump into Starlight Lab, solve Wonder Beam puzzles, mix colors, explore magnet science, or load your own exported game build.',
       tabStarlight: 'Starlight Lab',
       tabPuzzle: 'Science Puzzle',
       tabColorMixer: 'Color Mixer Lab',
+      tabMagnet: 'Magnet Detective',
       tabWebExport: 'Web Export Slot',
       loadingStarlight: 'Loading Starlight Lab…',
       loadingPuzzle: 'Loading Science Puzzle…',
       loadingColorMixer: 'Loading Color Mixer Lab…',
+      loadingMagnet: 'Loading Magnet Detective…',
       exportReadyTitle: 'Ready for Your SciPlora Web Export',
       exportReadyCopyPrefix: 'Place your exported HTML5/WebGL game files inside',
       exportReadyCopyMid: 'and launch',
@@ -461,6 +484,25 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       nextChallenge: 'Next Mission',
       episodeLinkNote: 'Inspired by Episode 1: "Kenapa Warna Bisa Dicampur?"',
       badgesHeading: 'Color Mixer Badges',
+    },
+    magnetGame: {
+      eyebrow: 'Science Experiment · Ages 3–5',
+      title: 'Phoebe’s Magnet Detective',
+      intro: 'Can the magnet pull this object? What do you think?',
+      progress: (current, total) => `Object ${current} of ${total}`,
+      magnet: 'MAGNET',
+      prompt: 'What will happen?',
+      pulls: 'Yes, it sticks!',
+      stays: 'No, it stays here.',
+      correct: 'Good detective work!',
+      tryAgain: 'Good guess! Let’s find out why.',
+      next: 'Next object',
+      results: 'Experiment complete!',
+      score: (score, total) => `You got ${score} of ${total} right!`,
+      scienceFact: 'Science fact',
+      closingFact: 'Magnets pull some metals, like iron and steel.',
+      playAgain: 'Play again',
+      starsLabel: (score, total) => `${score} of ${total} answers correct`,
     },
     about: {
       eyebrow: 'Meet Your Science Guide',
@@ -605,14 +647,16 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       eyebrow: 'SciPlora: Proyek Game Web',
       title: 'Mainkan & Uji Build Web SciPlora',
       subtitle:
-        'Jelajahi Lab Cahaya Bintang, pecahkan Teka-Teki Sinar, campur warna di Lab Warna Phoebe, atau muat build ekspor Unity, Godot, atau HTML5.',
+        'Jelajahi Lab Cahaya Bintang, pecahkan Teka-Teki Sinar, campur warna, coba sains magnet, atau muat build game ekspor.',
       tabStarlight: 'Lab Bintang',
       tabPuzzle: 'Teka-Teki Sains',
       tabColorMixer: 'Lab Campur Warna',
+      tabMagnet: 'Detektif Magnet',
       tabWebExport: 'Slot Ekspor Web',
       loadingStarlight: 'Memuat Lab Bintang…',
       loadingPuzzle: 'Memuat Teka-Teki Sains…',
       loadingColorMixer: 'Memuat Lab Campur Warna…',
+      loadingMagnet: 'Memuat Detektif Magnet…',
       exportReadyTitle: 'Siap untuk Build Ekspor Web SciPlora',
       exportReadyCopyPrefix: 'Letakkan file game HTML5/WebGL hasil ekspor ke folder',
       exportReadyCopyMid: 'lalu jalankan',
@@ -707,6 +751,25 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       nextChallenge: 'Misi Berikutnya',
       episodeLinkNote: 'Terinspirasi dari Episode 1: "Kenapa Warna Bisa Dicampur?"',
       badgesHeading: 'Lencana Campur Warna',
+    },
+    magnetGame: {
+      eyebrow: 'Eksperimen Sains · Usia 3–5',
+      title: 'Detektif Magnet Phoebe',
+      intro: 'Menurutmu, apakah magnet bisa menarik benda ini?',
+      progress: (current, total) => `Benda ${current} dari ${total}`,
+      magnet: 'MAGNET',
+      prompt: 'Apa yang akan terjadi?',
+      pulls: 'Ya, menempel!',
+      stays: 'Tidak, tetap di sini.',
+      correct: 'Tebakanmu tepat!',
+      tryAgain: 'Tebakan yang bagus! Yuk, lihat alasannya.',
+      next: 'Benda berikutnya',
+      results: 'Eksperimen selesai!',
+      score: (score, total) => `Kamu menjawab ${score} dari ${total} dengan tepat!`,
+      scienceFact: 'Fakta sains',
+      closingFact: 'Magnet dapat menarik beberapa jenis logam, seperti besi dan baja.',
+      playAgain: 'Main lagi',
+      starsLabel: (score, total) => `${score} dari ${total} jawaban tepat`,
     },
     about: {
       eyebrow: 'Kenalan dengan Pemandu Sainsmu',

@@ -41,7 +41,7 @@ test('embed URL builders generate clean YouTube embed links', () => {
   );
   assert.equal(
     buildVideoEmbedUrl('7HY22txAOaI'),
-    'https://www.youtube.com/embed/7HY22txAOaI?rel=0&modestbranding=1'
+    'https://www.youtube.com/embed/7HY22txAOaI?autoplay=1&rel=0&modestbranding=1'
   );
 });
 

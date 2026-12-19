@@ -53,6 +53,7 @@ export interface TranslationStrings {
     openOnYouTube: string;
     allEpisodesLabel: string;
     playingSelected: string;
+    tapToPlay: string;
     fullPlaylist: (count: number) => string;
     returnQueue: string;
     upNextIn: (title: string) => string;
@@ -266,6 +267,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       openOnYouTube: 'Open Playlist on YouTube',
       allEpisodesLabel: 'All Episodes',
       playingSelected: 'Playing Selected Episode',
+      tapToPlay: 'Tap to play',
       fullPlaylist: (count) => `Full Playlist (${count} videos)`,
       returnQueue: 'Return to Playlist Queue',
       upNextIn: (title) => `Up Next in ${title}`,
@@ -503,6 +505,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       openOnYouTube: 'Buka Playlist di YouTube',
       allEpisodesLabel: 'Semua Episode',
       playingSelected: 'Memutar Episode Terpilih',
+      tapToPlay: 'Tekan untuk memutar',
       fullPlaylist: (count) => `Playlist Lengkap (${count} video)`,
       returnQueue: 'Kembali ke Daftar Playlist',
       upNextIn: (title) => `Berikutnya di ${title}`,

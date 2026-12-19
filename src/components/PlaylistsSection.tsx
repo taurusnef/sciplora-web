@@ -200,9 +200,9 @@ export function PlaylistsSection({
 
               {/* RESPONSIVE 16:9 PLAYER */}
 
-              <div className="aspect-video w-full bg-[#0B192C]">
+              <div className="relative aspect-video w-full overflow-hidden bg-[#0B192C]">
 
-                {embedUrl && (
+                {activeVideoId === playerVideoId && embedUrl ? (
                   <iframe
                     key={playerVideoId}
                     data-testid="youtube-playlist-iframe"
@@ -214,6 +214,34 @@ export function PlaylistsSection({
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   />
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="youtube-player-load"
+                    onClick={() => playerVideoId && onSelectVideo(playerVideoId)}
+                    aria-label={`${t.tapToPlay}: ${theaterTitle}`}
+                    className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center bg-[#0B192C] text-white focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F6C945]"
+                  >
+                    {playerVideoId && (
+                      <img
+                        src={`https://i.ytimg.com/vi/${playerVideoId}/hqdefault.jpg`}
+                        alt=""
+                        width={480}
+                        height={360}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    )}
+                    <span className="absolute inset-0 bg-gradient-to-t from-[#0B192C]/75 via-[#0B192C]/10 to-[#0B192C]/15" />
+                    <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-[#D81B60] shadow-xl transition-transform duration-200 group-hover:scale-110 sm:h-20 sm:w-20">
+                      <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" aria-hidden="true" />
+                    </span>
+                    <span className="absolute inset-x-3 bottom-3 text-center text-xs font-bold text-white drop-shadow sm:text-sm">
+                      {t.tapToPlay}
+                    </span>
+                  </button>
                 )}
 
               </div>

@@ -42,7 +42,7 @@ function readTag(entry: string, tagName: string): string {
 }
 
 export function parseYouTubeAtomFeed(xml: string): YouTubeFeedVideo[] {
-  const entries = xml.match(/<entry\\b[^>]*>[\\s\\S]*?<\\/entry>/gi) ?? [];
+  const entries = xml.match(/<entry\b[^>]*>[\s\S]*?<\/entry>/gi) ?? [];
   const videos: YouTubeFeedVideo[] = [];
 
   for (const entry of entries) {

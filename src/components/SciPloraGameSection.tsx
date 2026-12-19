@@ -67,7 +67,7 @@ export function SciPloraGameSection({
   return (
     <section
       id="game"
-      className="bg-gradient-to-b from-[#0B192C] via-[#102344] to-[#0B192C] py-12 text-slate-100 sm:py-20"
+      className="scroll-mt-20 bg-gradient-to-b from-[#0B192C] via-[#102344] to-[#0B192C] py-12 text-slate-100 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-5 sm:gap-6 lg:flex-row lg:items-end">

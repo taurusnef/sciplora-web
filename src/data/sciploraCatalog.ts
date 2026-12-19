@@ -409,7 +409,7 @@ export function buildPlaylistEmbedUrl(playlistId: string): string {
 
 export function buildVideoEmbedUrl(videoId: string): string {
   const cleanId = encodeURIComponent(videoId.trim());
-  return `https://www.youtube.com/embed/${cleanId}?rel=0&modestbranding=1`;
+  return `https://www.youtube.com/embed/${cleanId}?autoplay=1&rel=0&modestbranding=1`;
 }
 
 export function validateWebExportUrl(rawUrl: string): { valid: boolean; normalizedUrl: string; error?: string } {

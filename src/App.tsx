@@ -4,7 +4,9 @@ import { EpisodesExplorer } from './components/EpisodesExplorer';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { MobileQuickNav } from './components/MobileQuickNav';
 import { PlaylistsSection } from './components/PlaylistsSection';
+import { ResumeLearningCard } from './components/ResumeLearningCard';
 import { SciPloraGameSection } from './components/SciPloraGameSection';
 import {
   BEST_SCORE_STORAGE_KEY,
@@ -15,6 +17,7 @@ import {
   getActiveExplorerProfile,
   loadProfilesStore,
   recordColorChallengeSolve,
+  recordLastWatchedEpisode,
   recordPuzzleSolve,
   recordQuizSolve,
   recordStarlightRun,
@@ -92,7 +95,7 @@ export default function App() {
   const handleSelectVideo = (videoId: string | null) => {
     setActiveVideoId(videoId);
     if (videoId) {
-      updatePassport((prev) => toggleWatchedEpisode(prev, videoId, true));
+      updatePassport((prev) => recordLastWatchedEpisode(prev, videoId));
     }
   };
 
@@ -104,7 +107,7 @@ export default function App() {
       setSelectedPlaylist(matchingPlaylist);
     }
     setActiveVideoId(episode.videoId);
-    updatePassport((prev) => toggleWatchedEpisode(prev, episode.videoId, true));
+    updatePassport((prev) => recordLastWatchedEpisode(prev, episode.videoId));
     const playerEl = document.getElementById('playlists-player');
     if (playerEl) {
       playerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -167,7 +170,7 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div className="min-h-screen flex flex-col font-sans">
+    <div className="min-h-screen flex flex-col font-sans pb-16 md:pb-0">
       {!isGameFullscreen && (
         <a
           href="#main-content"
@@ -184,6 +187,11 @@ export default function App() {
         {!isGameFullscreen && (
           <>
             <HeroSection lang={lang} onPlayGame={scrollToGame} />
+            <ResumeLearningCard
+              lang={lang}
+              lastWatchedVideoId={passport.lastWatchedVideoId}
+              onContinue={handleWatchEpisode}
+            />
             <PlaylistsSection
               lang={lang}
               selectedPlaylist={selectedPlaylist}
@@ -227,6 +235,7 @@ export default function App() {
       </main>
 
       {!isGameFullscreen && <Footer lang={lang} />}
+      {!isGameFullscreen && <MobileQuickNav lang={lang} />}
     </div>
   );
 }

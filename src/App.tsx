@@ -170,7 +170,7 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div className="min-h-screen flex flex-col font-sans pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col font-sans pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       {!isGameFullscreen && (
         <a
           href="#main-content"

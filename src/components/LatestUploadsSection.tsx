@@ -17,9 +17,10 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
   const [videos, setVideos] = useState<YouTubeFeedVideo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
 
-  const loadVideos = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
+  const loadVideos = useCallback(async (signal?: AbortSignal, quiet = false) => {
+    if (!quiet) setLoading(true);
     setError(false);
 
     try {
@@ -34,18 +35,40 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
       if (!Array.isArray(data.videos)) throw new Error('Invalid feed response.');
 
       setVideos(data.videos);
+      setLastCheckedAt(data.checkedAt ?? new Date().toISOString());
     } catch (caught) {
       if (caught instanceof Error && caught.name === 'AbortError') return;
       setError(true);
     } finally {
-      if (!signal?.aborted) setLoading(false);
+      if (!signal?.aborted && !quiet) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     void loadVideos(controller.signal);
-    return () => controller.abort();
+
+    // Refresh every 15 minutes while the page is open. The API and CDN
+    // share the same cache window, so this does not query YouTube excessively.
+    const refreshTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadVideos(undefined, true);
+      }
+    }, 15 * 60 * 1000);
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadVideos(undefined, true);
+      }
+    };
+
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(refreshTimer);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
   }, [loadVideos]);
 
   const title = lang === 'id' ? 'Video Terbaru SciPlora' : 'Latest from SciPlora';
@@ -84,19 +107,32 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
             </p>
           </div>
 
-          <a
-            href="https://www.youtube.com/@SciPlora"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-semibold text-[#781FA2] hover:text-[#D81B60]"
-          >
-            {lang === 'id' ? 'Kunjungi Channel' : 'Visit Channel'}
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadVideos(undefined, true)}
+              disabled={loading}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-[#781FA2] hover:text-[#781FA2] disabled:cursor-wait disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              {lang === 'id' ? 'Perbarui' : 'Refresh'}
+            </button>
+            <a
+              href="https://www.youtube.com/@SciPlora"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#781FA2] hover:text-[#D81B60]"
+            >
+              {lang === 'id' ? 'Kunjungi Channel' : 'Visit Channel'}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
-        {loading ? (
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {loading && videos.length === 0 ? (
+          <div className="mt-5" aria-live="polite" aria-busy="true">
+            <p className="mb-3 text-sm text-slate-500">{loadingLabel}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
@@ -110,8 +146,9 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
                 </div>
               </div>
             ))}
+            </div>
           </div>
-        ) : error ? (
+        ) : error && videos.length === 0 ? (
           <div className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-medium text-amber-900" role="status">
               {errorLabel}
@@ -193,6 +230,26 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
               );
             })}
           </div>
+        )}
+
+        {error && videos.length > 0 && (
+          <p className="mt-3 text-xs text-amber-700" role="status">
+            {lang === 'id'
+              ? 'Pembaruan terbaru belum berhasil. Video yang sudah dimuat tetap ditampilkan.'
+              : 'The latest refresh failed. Previously loaded videos are still shown.'}
+          </p>
+        )}
+
+        {lastCheckedAt && (
+          <p className="mt-3 text-[11px] text-slate-400">
+            {lang === 'id' ? 'Terakhir diperiksa: ' : 'Last checked: '}
+            {new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+              day: 'numeric',
+              month: 'short',
+            }).format(new Date(lastCheckedAt))}
+          </p>
         )}
       </div>
     </section>

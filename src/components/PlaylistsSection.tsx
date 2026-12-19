@@ -113,7 +113,7 @@ export function PlaylistsSection({
   return (
     <section
       id="playlists"
-      className="bg-[#F8FAFC] py-12 text-slate-900 sm:py-20"
+      className="scroll-mt-20 bg-[#F8FAFC] py-12 text-slate-900 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
 

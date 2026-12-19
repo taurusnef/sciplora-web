@@ -203,7 +203,6 @@ export default function App() {
               onSolveQuiz={handleSolveQuiz}
             />
             <LatestUploadsSection lang={lang} />
-            <LatestUploadsSection lang={lang} />
             <EpisodesExplorer
               lang={lang}
               activeVideoId={activeVideoId}

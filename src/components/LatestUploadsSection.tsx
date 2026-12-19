@@ -1,7 +1,7 @@
 import { ExternalLink, PlayCircle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { YouTubeFeedVideo } from '../data/youtubeFeed';
-import type { Language } from '../i18n/translations';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 
 interface YouTubeFeedResponse {
   videos: YouTubeFeedVideo[];
@@ -84,6 +84,7 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
     ? 'Video terbaru belum dapat dimuat. Periksa koneksi dan coba lagi.'
     : 'Latest videos could not be loaded. Check your connection and try again.';
   const watchLabel = lang === 'id' ? 'Tonton di YouTube' : 'Watch on YouTube';
+  const videoParentNote = TRANSLATIONS[lang].playlists.videoParentNote;
 
   return (
     <section
@@ -105,18 +106,12 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
             <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
               {subtitle}
             </p>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+              {videoParentNote}
+            </p>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadVideos(undefined, true)}
-              disabled={loading}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-[#781FA2] hover:text-[#781FA2] disabled:cursor-wait disabled:opacity-60"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-              {lang === 'id' ? 'Perbarui' : 'Refresh'}
-            </button>
             <a
               href="https://www.youtube.com/@SciPlora"
               target="_blank"
@@ -168,7 +163,7 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
           </p>
         ) : (
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.slice(0, 6).map((video) => {
+            {videos.slice(0, 3).map((video) => {
               const published = new Date(video.publishedAt);
               const dateLabel = Number.isFinite(published.getTime())
                 ? new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-US', {
@@ -215,15 +210,6 @@ export function LatestUploadsSection({ lang }: LatestUploadsSectionProps) {
                       <span className="text-xs font-medium text-slate-500">
                         {dateLabel}
                       </span>
-                      <a
-                        href={video.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#781FA2]"
-                      >
-                        {watchLabel}
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
                     </div>
                   </div>
                 </article>

@@ -196,6 +196,10 @@ export function DiscoveryPassportBanner({
         )}
       </div>
 
+      <p className="mt-3 border-t border-slate-200/70 pt-3 text-xs leading-relaxed text-slate-600">
+        {t.parentNote}
+      </p>
+
       {/* Inline Add Explorer Profile Form */}
       {addingProfile && (
         <form

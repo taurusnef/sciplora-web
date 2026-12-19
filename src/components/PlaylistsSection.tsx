@@ -133,6 +133,9 @@ export function PlaylistsSection({
             <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
               {t.subtitle}
             </p>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+              {t.videoParentNote}
+            </p>
           </div>
 
           <a
@@ -149,6 +152,49 @@ export function PlaylistsSection({
             />
           </a>
 
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-[#781FA2]/15 bg-gradient-to-r from-[#FDF4FF] via-white to-[#FFFBEB] p-4 sm:mt-6 sm:p-5">
+          <p className="font-display text-sm font-extrabold text-slate-900 sm:text-base">
+            {t.startHere}
+          </p>
+          <ol aria-label={t.startHere} className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!playerVideoId) return;
+                  onSelectVideo(playerVideoId);
+                  document.getElementById('playlists-player')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }}
+                className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-[#781FA2]/20 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 transition-colors hover:border-[#781FA2] hover:bg-[#FDF4FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#781FA2]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#781FA2] text-xs font-extrabold text-white">1</span>
+                <span>{t.stepWatchEpisode}</span>
+              </button>
+            </li>
+            <li>
+              <a
+                href="#wonder-quiz"
+                className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[#781FA2]/20 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-[#781FA2] hover:bg-[#FDF4FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#781FA2]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D81B60] text-xs font-extrabold text-white">2</span>
+                <span>{t.stepAnswerQuiz}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#game"
+                className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[#781FA2]/20 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-[#781FA2] hover:bg-[#FDF4FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#781FA2]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-xs font-extrabold text-white">3</span>
+                <span>{t.stepTryGame}</span>
+              </a>
+            </li>
+          </ol>
         </div>
 
         {/* PLAYLIST SWITCHER */}
@@ -434,7 +480,7 @@ export function PlaylistsSection({
             video player and playlist remain together while browsing. */}
 
         {currentEpisode && (
-          <div className="mt-5 sm:mt-6">
+          <div id="wonder-quiz" className="mt-5 scroll-mt-24 sm:mt-6">
             <WonderQuizCard
               videoId={currentEpisode.videoId}
               lang={lang}

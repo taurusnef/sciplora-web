@@ -14,8 +14,8 @@ export function Navbar({ lang, onSetLang, onPlayGame }: NavbarProps) {
   const t = TRANSLATIONS[lang].nav;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0B192C]/95 backdrop-blur-md text-slate-100">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3.5 sm:gap-6 sm:px-6">
+    <header className="relative z-40 border-b border-white/10 bg-[#0B192C]/95 text-slate-100 md:sticky md:top-0 md:backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-6 sm:px-6">
         {/* Zone 1: Official SciPlora Main Logo */}
         <a
           href="#top"
@@ -94,7 +94,7 @@ export function Navbar({ lang, onSetLang, onPlayGame }: NavbarProps) {
               setMobileOpen(false);
               onPlayGame();
             }}
-            className="inline-flex min-h-[42px] items-center gap-1.5 sm:gap-2 rounded-xl bg-[#D81B60] px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#BE185D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6C945]"
+            className="hidden min-h-[42px] items-center gap-1.5 rounded-xl bg-[#D81B60] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#BE185D] md:inline-flex md:shrink-0 md:whitespace-nowrap md:cursor-pointer md:focus-visible:outline-2 md:focus-visible:outline-offset-2 md:focus-visible:outline-[#F6C945]"
           >
             <Gamepad2 className="h-4 w-4" aria-hidden="true" />
             <span>{t.playGame}</span>

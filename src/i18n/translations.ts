@@ -50,6 +50,11 @@ export interface TranslationStrings {
     eyebrow: string;
     title: string;
     subtitle: string;
+    startHere: string;
+    stepWatchEpisode: string;
+    stepAnswerQuiz: string;
+    stepTryGame: string;
+    videoParentNote: string;
     openOnYouTube: string;
     allEpisodesLabel: string;
     playingSelected: string;
@@ -119,6 +124,7 @@ export interface TranslationStrings {
     deleteProfile: string;
     confirmDeleteProfile: string;
     quizzesProgress: (solved: number, total: number) => string;
+    parentNote: string;
   };
   gameSection: {
     eyebrow: string;
@@ -252,7 +258,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       title: 'Curious Science Adventures with Phoebe',
       summary:
         'Little Adventures, Big Discoveries! Bite-sized science stories hosted by Phoebe that turn everyday childhood questions into joyful discoveries.',
-      watchPlaylists: 'Watch Playlists',
+      watchPlaylists: 'Start with an Episode',
       playGame: 'Play SciPlora Game',
       episodesStat: '28 Science Episodes',
       playlistsStat: '4 Playlists',
@@ -264,6 +270,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       title: 'Watch SciPlora! Series',
       subtitle:
         'Switch between our four YouTube playlists or pick any episode below to play it right here.',
+      startHere: 'A little learning adventure',
+      stepWatchEpisode: 'Watch an episode',
+      stepAnswerQuiz: 'Answer Phoebe’s question',
+      stepTryGame: 'Try a science game',
+      videoParentNote:
+        'Parent note: Videos are provided by YouTube. Please supervise viewing and use YouTube’s family settings.',
       openOnYouTube: 'Open Playlist on YouTube',
       allEpisodesLabel: 'All Episodes',
       playingSelected: 'Playing Selected Episode',
@@ -340,6 +352,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       deleteProfile: 'Remove',
       confirmDeleteProfile: 'Remove profile?',
       quizzesProgress: (solved, total) => `${solved}/${total} Wonder Quizzes`,
+      parentNote:
+        'Parent note: Explorer names and progress are stored only in this browser on this device; they are not synced to an account.',
     },
     gameSection: {
       eyebrow: 'SciPlora: The Web Game Project',
@@ -490,7 +504,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       title: 'Petualangan Sains Seru bersama Phoebe',
       summary:
         'Petualangan Kecil, Penemuan Besar! Cerita sains singkat bersama Phoebe yang mengubah rasa ingin tahu anak menjadi penemuan penuh tawa.',
-      watchPlaylists: 'Tonton Playlist',
+      watchPlaylists: 'Mulai dengan Episode',
       playGame: 'Main Game SciPlora',
       episodesStat: '28 Episode Sains',
       playlistsStat: '4 Playlist',
@@ -502,6 +516,12 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       title: 'Tonton Seri SciPlora!',
       subtitle:
         'Pilih salah satu dari empat playlist YouTube kami atau tekan episode di bawah untuk langsung menonton.',
+      startHere: 'Petualangan belajar singkat',
+      stepWatchEpisode: 'Tonton episode',
+      stepAnswerQuiz: 'Jawab pertanyaan Phoebe',
+      stepTryGame: 'Coba permainan sains',
+      videoParentNote:
+        'Catatan orang tua: Video disediakan oleh YouTube. Dampingi anak saat menonton dan gunakan setelan keluarga YouTube.',
       openOnYouTube: 'Buka Playlist di YouTube',
       allEpisodesLabel: 'Semua Episode',
       playingSelected: 'Memutar Episode Terpilih',
@@ -578,6 +598,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       deleteProfile: 'Hapus',
       confirmDeleteProfile: 'Hapus profil?',
       quizzesProgress: (solved, total) => `${solved}/${total} Kuis Penasaran`,
+      parentNote:
+        'Catatan untuk orang tua: Nama penjelajah dan progres hanya tersimpan di browser ini pada perangkat ini; data tidak disinkronkan ke akun.',
     },
     gameSection: {
       eyebrow: 'SciPlora: Proyek Game Web',

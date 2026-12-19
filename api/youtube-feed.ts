@@ -1,10 +1,11 @@
+import { env } from 'node:process';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   isValidYouTubeChannelId,
   parseYouTubeAtomFeed,
 } from '../src/data/youtubeFeed';
 
-const CHANNEL_HANDLE = process.env.YOUTUBE_CHANNEL_HANDLE || 'SciPlora';
+const CHANNEL_HANDLE = env.YOUTUBE_CHANNEL_HANDLE || 'SciPlora';
 const CACHE_CONTROL = 'public, s-maxage=900, stale-while-revalidate=3600';
 
 async function resolveChannelId(handle: string): Promise<string> {
@@ -22,10 +23,10 @@ async function resolveChannelId(handle: string): Promise<string> {
 
   const html = await response.text();
   const patterns = [
-    /"externalId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})"/,
-    /"channelId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})"/,
-    /itemprop=["']channelId["']\\s+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
-    /youtube\\.com\\/channel\\/(UC[A-Za-z0-9_-]{22})/i,
+    /"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/,
+    /"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/,
+    /itemprop=["']channelId["']\s+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
+    /youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})/i,
   ];
 
   for (const pattern of patterns) {
@@ -51,7 +52,7 @@ export default async function handler(
   }
 
   try {
-    const configuredId = process.env.YOUTUBE_CHANNEL_ID?.trim();
+    const configuredId = env.YOUTUBE_CHANNEL_ID?.trim();
     const channelId = configuredId && isValidYouTubeChannelId(configuredId)
       ? configuredId
       : await resolveChannelId(CHANNEL_HANDLE);

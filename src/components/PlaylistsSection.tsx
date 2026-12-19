@@ -189,7 +189,7 @@ export function PlaylistsSection({
           id="playlists-player"
           role="tabpanel"
           aria-labelledby={`playlist-tab-${selectedPlaylist.id}`}
-          className="mt-5 grid grid-cols-1 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-12"
+          className="mt-5 scroll-mt-20 grid grid-cols-1 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-12"
         >
 
           {/* YOUTUBE PLAYER */}
@@ -327,9 +327,22 @@ export function PlaylistsSection({
                     <button
                       key={episode.videoId}
                       type="button"
-                      onClick={() =>
-                        onSelectVideo(episode.videoId)
-                      }
+                      onClick={() => {
+                        onSelectVideo(episode.videoId);
+
+                        // On mobile, return to the player after choosing
+                        // an episode from the queue below it.
+                        if (
+                          window.matchMedia('(max-width: 1023px)').matches
+                        ) {
+                          document
+                            .getElementById('playlists-player')
+                            ?.scrollIntoView({
+                              behavior: 'smooth',
+                              block: 'start',
+                            });
+                        }
+                      }}
                       aria-current={
                         isPlaying ? 'true' : undefined
                       }

@@ -3,6 +3,7 @@ import { AboutPhoebeSection } from './components/AboutPhoebeSection';
 import { EpisodesExplorer } from './components/EpisodesExplorer';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { LatestUploadsSection } from './components/LatestUploadsSection';
 import { Navbar } from './components/Navbar';
 import { MobileQuickNav } from './components/MobileQuickNav';
 import { PlaylistsSection } from './components/PlaylistsSection';
@@ -201,6 +202,7 @@ export default function App() {
               onSelectVideo={handleSelectVideo}
               onSolveQuiz={handleSolveQuiz}
             />
+            <LatestUploadsSection lang={lang} />
             <EpisodesExplorer
               lang={lang}
               activeVideoId={activeVideoId}

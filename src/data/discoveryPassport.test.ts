@@ -11,6 +11,7 @@ import {
   deleteExplorerProfile,
   getActiveExplorerProfile,
   recordColorChallengeSolve,
+  recordLastWatchedEpisode,
   recordPuzzleSolve,
   recordQuizSolve,
   recordStarlightRun,
@@ -44,6 +45,21 @@ test('passport tracks watched episodes, wonder quizzes, and unlocks episode/quiz
     state = recordQuizSolve(state, qId);
   }
   assert.ok(computeUnlockedBadges(state).has('quiz-whiz'));
+});
+
+test('resume learning remembers the most recently selected episode', () => {
+  let state = createEmptyPassport();
+
+  state = recordLastWatchedEpisode(state, 'I0DbgSHS4is');
+  assert.equal(state.lastWatchedVideoId, 'I0DbgSHS4is');
+  assert.deepEqual(state.watchedVideoIds, ['I0DbgSHS4is']);
+
+  state = recordLastWatchedEpisode(state, 'I0DbgSHS4is');
+  assert.equal(state.watchedVideoIds.length, 1);
+
+  state = recordLastWatchedEpisode(state, '7HY22txAOaI');
+  assert.equal(state.lastWatchedVideoId, '7HY22txAOaI');
+  assert.deepEqual(state.watchedVideoIds, ['I0DbgSHS4is', '7HY22txAOaI']);
 });
 
 test('passport aggregates game + quiz stars and unlocks Starlight, Puzzle, and Color badges', () => {

@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   isValidYouTubeChannelId,
   parseYouTubeAtomFeed,
-} from '../src/data/youtubeFeed';
+} from '../src/data/youtubeFeed.ts';
 
 const CHANNEL_HANDLE = env.YOUTUBE_CHANNEL_HANDLE || 'SciPlora';
 const CACHE_CONTROL = 'public, s-maxage=900, stale-while-revalidate=3600';

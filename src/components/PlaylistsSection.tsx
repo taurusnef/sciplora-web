@@ -290,20 +290,7 @@ export function PlaylistsSection({
                   {theaterBody}
                 </p>
 
-                {/* WONDER QUIZ */}
-
-                {currentEpisode && (
-                  <WonderQuizCard
-                    videoId={currentEpisode.videoId}
-                    lang={lang}
-                    isSolved={quizSolvedIds.includes(
-                      currentEpisode.videoId
-                    )}
-                    onSolveQuiz={onSolveQuiz}
-                  />
-                )}
-
-              </div>
+</div>
             </div>
           </div>
 
@@ -400,6 +387,23 @@ export function PlaylistsSection({
           </div>
 
         </div>
+
+        {/* WONDER QUIZ
+            Keep the quiz after the episode queue on mobile so the
+            video player and playlist remain together while browsing. */}
+
+        {currentEpisode && (
+          <div className="mt-5 sm:mt-6">
+            <WonderQuizCard
+              videoId={currentEpisode.videoId}
+              lang={lang}
+              isSolved={quizSolvedIds.includes(
+                currentEpisode.videoId
+              )}
+              onSolveQuiz={onSolveQuiz}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { env } from 'node:process';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { YouTubeFeedVideo } from '../src/data/youtubeFeed.ts';
 import {
   isValidYouTubeChannelId,
   parseYouTubeAtomFeed,
@@ -50,10 +51,10 @@ async function resolveChannelId(handle: string): Promise<string> {
 
   const html = await response.text();
   const patterns = [
-    /"externalId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})"/,
-    /"channelId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})"/,
-    /itemprop=["']channelId["']\\s+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
-    /youtube\\.com\\/channel\\/(UC[A-Za-z0-9_-]{22})/i,
+    /"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/,
+    /"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/,
+    /itemprop=["']channelId["']\s+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
+    /youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})/i,
   ];
 
   for (const pattern of patterns) {
@@ -169,7 +170,7 @@ async function fetchRssVideos(channelId: string): Promise<YouTubeFeedVideo[]> {
       lastError = error instanceof Error ? error : new Error('Unknown YouTube RSS error.');
       // Retry transient server errors such as 500 and 503, but do not retry
       // malformed feed responses indefinitely.
-      if (!/HTTP (429|5\\d\\d)/.test(lastError.message) && !/fetch failed|timeout/i.test(lastError.message)) {
+      if (!/HTTP (429|5\d\d)/.test(lastError.message) && !/fetch failed|timeout/i.test(lastError.message)) {
         break;
       }
     }

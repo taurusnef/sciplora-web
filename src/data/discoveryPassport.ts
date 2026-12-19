@@ -20,6 +20,7 @@ export interface BadgeSpec {
 
 export interface DiscoveryPassportState {
   watchedVideoIds: string[];
+  lastWatchedVideoId: string | null;
   quizSolvedIds: string[];
   starlightBestScore: number;
   starlightStagesCleared: number;
@@ -145,6 +146,7 @@ export const SCIPLORA_BADGES: BadgeSpec[] = [
 export function createEmptyPassport(): DiscoveryPassportState {
   return {
     watchedVideoIds: [],
+    lastWatchedVideoId: null,
     quizSolvedIds: [],
     starlightBestScore: 0,
     starlightStagesCleared: 0,
@@ -162,6 +164,10 @@ function normalizePassport(parsed: Partial<DiscoveryPassportState> | null | unde
   if (Array.isArray(parsed.watchedVideoIds)) {
     base.watchedVideoIds = parsed.watchedVideoIds.filter((id): id is string => typeof id === 'string');
   }
+  base.lastWatchedVideoId =
+    typeof parsed.lastWatchedVideoId === 'string'
+      ? parsed.lastWatchedVideoId
+      : base.watchedVideoIds[base.watchedVideoIds.length - 1] ?? null;
   if (Array.isArray(parsed.quizSolvedIds)) {
     base.quizSolvedIds = parsed.quizSolvedIds.filter((id): id is string => typeof id === 'string');
   }
@@ -421,6 +427,28 @@ export function toggleWatchedEpisode(
     : [...state.watchedVideoIds, videoId];
 
   return { ...state, watchedVideoIds: nextWatched };
+}
+
+export function recordLastWatchedEpisode(
+  state: DiscoveryPassportState,
+  videoId: string
+): DiscoveryPassportState {
+  const watchedVideoIds = state.watchedVideoIds.includes(videoId)
+    ? state.watchedVideoIds
+    : [...state.watchedVideoIds, videoId];
+
+  if (
+    state.lastWatchedVideoId === videoId &&
+    watchedVideoIds === state.watchedVideoIds
+  ) {
+    return state;
+  }
+
+  return {
+    ...state,
+    watchedVideoIds,
+    lastWatchedVideoId: videoId,
+  };
 }
 
 export function recordQuizSolve(

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Star } from 'lucide-react';
-import { useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { ReadAloudButton } from './ReadAloudButton';
 import { PHOEBE_SPRITES } from '../data/phoebeSprites';
 import { speakBilingualText } from '../utils/readAloud';
@@ -94,6 +94,14 @@ export function WordBuilderGame({
         : activeLevel === 5
           ? t.assemblePrompt
           : t.combinePrompt;
+  const promptSpeechId = activeLevel === null
+    ? null
+    : `word-builder-instruction-${activeLevel}-${roundIndex}-${wordChosen}`;
+
+  useEffect(() => {
+    if (activeLevel === null || phase !== 'play' || !promptSpeechId) return;
+    speakBilingualText(promptSpeechId, promptText, lang);
+  }, [activeLevel, lang, phase, promptSpeechId, promptText]);
 
   const finishLevel = () => {
     if (activeLevel === null) return;
@@ -298,7 +306,7 @@ export function WordBuilderGame({
               <div className="rounded-2xl border border-white/10 bg-[#0a1425]/80 p-4 sm:p-6">
                 <div className="flex min-h-16 items-center justify-between gap-3">
                   <h3 className="font-display text-lg font-extrabold text-white sm:text-xl">{promptText}</h3>
-                  <ReadAloudButton id={`word-builder-instruction-${activeLevel}-${roundIndex}-${wordChosen}`} text={promptText} lang={lang} tone="dark" compact labelOverride={lang === 'id' ? 'Ulangi arahan' : 'Repeat instructions'} />
+                  <ReadAloudButton id={promptSpeechId ?? 'word-builder-instruction'} text={promptText} lang={lang} tone="dark" compact labelOverride={lang === 'id' ? 'Ulangi arahan' : 'Repeat instructions'} />
                   <p className="hidden text-right text-xs text-slate-400 sm:block">{t.tapOrDrag}</p>
                 </div>
 

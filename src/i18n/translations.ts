@@ -170,15 +170,16 @@ export interface TranslationStrings {
     familyProgress: (consonant: string, vowelIndex: number) => string;
     tapOrDrag: string;
     vowelPrompt: string;
-    syllablePrompt: string;
-    firstSyllablePrompt: string;
-    nextSyllablePrompt: string;
+    syllableQuestion: (consonant: string, vowel: string) => string;
+    firstSyllableQuestion: (consonant: string, vowel: string) => string;
+    nextSyllableQuestion: (consonant: string, vowel: string) => string;
     consonantPrompt: string;
     vowelChoicePrompt: string;
     picturePrompt: string;
-    combinePrompt: string;
+    pictureBuildPrompt: string;
+    combineWordQuestion: (firstSyllable: string, secondSyllable: string) => string;
     wordMatchPrompt: string;
-    assemblePrompt: string;
+    assembleWordQuestion: (word: string) => string;
     tryAgain: string;
     correct: string;
     levelCompleteTitle: string;
@@ -462,15 +463,16 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       familyProgress: (consonant, vowelIndex) => `Letter family ${consonant} · vowel ${vowelIndex} of 5`,
       tapOrDrag: 'Tap a tile, or drag it into a space.',
       vowelPrompt: 'Tap a vowel to hear its sound.',
-      syllablePrompt: 'Listen, then build the syllable.',
-      firstSyllablePrompt: 'Choose letters for the first syllable.',
-      nextSyllablePrompt: 'Now build the next syllable.',
+      syllableQuestion: (consonant, vowel) => `Can you put ${consonant} and ${vowel} together to make a syllable?`,
+      firstSyllableQuestion: (consonant, vowel) => `Can you make the first syllable from ${consonant} and ${vowel}?`,
+      nextSyllableQuestion: (consonant, vowel) => `Now make the next syllable from ${consonant} and ${vowel}.`,
       consonantPrompt: 'Choose the first letter.',
       vowelChoicePrompt: 'Now choose a vowel.',
-      picturePrompt: 'Which word matches the picture?',
-      combinePrompt: 'Put the syllables in order to name the picture.',
+      picturePrompt: 'Look at the picture as you build the word.',
+      pictureBuildPrompt: 'Build the word that matches the picture from syllable tiles.',
+      combineWordQuestion: (firstSyllable, secondSyllable) => `Put ${firstSyllable} and ${secondSyllable} together. What word does it make?`,
       wordMatchPrompt: 'Choose the word that names this picture.',
-      assemblePrompt: 'Now put its syllables in order.',
+      assembleWordQuestion: (word) => `Now put the syllables together to spell ${word}.`,
       tryAgain: 'Good try! Have another go.',
       correct: 'You did it!',
       levelCompleteTitle: 'Level complete!',
@@ -769,15 +771,16 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       familyProgress: (consonant, vowelIndex) => `Keluarga huruf ${consonant} · vokal ${vowelIndex} dari 5`,
       tapOrDrag: 'Ketuk keping atau seret ke kotak.',
       vowelPrompt: 'Ketuk huruf vokal untuk mendengar bunyinya.',
-      syllablePrompt: 'Dengarkan, lalu susun suku katanya.',
-      firstSyllablePrompt: 'Pilih huruf untuk suku kata pertama.',
-      nextSyllablePrompt: 'Sekarang susun suku kata berikutnya.',
+      syllableQuestion: (consonant, vowel) => `Coba gabungkan huruf ${consonant} dan ${vowel} menjadi suku kata.`,
+      firstSyllableQuestion: (consonant, vowel) => `Coba susun huruf ${consonant} dan ${vowel} menjadi suku kata pertama.`,
+      nextSyllableQuestion: (consonant, vowel) => `Sekarang susun huruf ${consonant} dan ${vowel} menjadi suku kata berikutnya.`,
       consonantPrompt: 'Pilih huruf pertama.',
       vowelChoicePrompt: 'Sekarang pilih huruf vokal.',
-      picturePrompt: 'Kata mana yang cocok dengan gambar?',
-      combinePrompt: 'Urutkan suku kata untuk menamai gambar.',
+      picturePrompt: 'Perhatikan gambar sambil menyusun katanya.',
+      pictureBuildPrompt: 'Susun kata yang cocok dengan gambar dari keping suku kata.',
+      combineWordQuestion: (firstSyllable, secondSyllable) => `Gabungkan ${firstSyllable} dan ${secondSyllable}. Kata apa yang terbentuk?`,
       wordMatchPrompt: 'Pilih kata yang sesuai dengan gambar ini.',
-      assemblePrompt: 'Sekarang urutkan suku katanya.',
+      assembleWordQuestion: (word) => `Sekarang gabungkan suku katanya menjadi ${word}.`,
       tryAgain: 'Tidak apa-apa, coba sekali lagi!',
       correct: 'Hebat, berhasil!',
       levelCompleteTitle: 'Level selesai!',

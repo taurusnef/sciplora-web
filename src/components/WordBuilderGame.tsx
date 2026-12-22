@@ -98,27 +98,27 @@ export function WordBuilderGame({
   const wordOptions = currentWord ? getWordBuilderWordChoices(currentWord, roundIndex + activeLevel! * 3) : [];
   const promptText = activeLevel === 1
     ? t.vowelPrompt
-    : activeLevel === 2
-      ? t.syllablePrompt
-      : activeLevel === 3 && syllableBuildStep === 0
-        ? t.firstSyllablePrompt
-        : activeLevel === 3 && syllableBuildStep === 1
-          ? t.nextSyllablePrompt
-      : activeLevel === 5 && !wordChosen
-        ? t.wordMatchPrompt
-        : activeLevel === 5
-          ? t.assemblePrompt
-          : t.combinePrompt;
+    : activeLevel === 2 && targetSyllable
+      ? t.syllableQuestion(targetSyllable[0], targetSyllable[1])
+      : activeLevel === 3 && currentWord && syllableBuildStep === 0
+        ? t.firstSyllableQuestion(currentWord.syllables[0][0], currentWord.syllables[0][1])
+        : activeLevel === 3 && currentWord && syllableBuildStep === 1
+          ? t.nextSyllableQuestion(currentWord.syllables[1][0], currentWord.syllables[1][1])
+          : activeLevel === 3 && currentWord
+            ? t.combineWordQuestion(currentWord.syllables[0], currentWord.syllables[1])
+            : activeLevel === 4
+              ? t.pictureBuildPrompt
+              : activeLevel === 5 && !wordChosen
+                ? t.wordMatchPrompt
+                : activeLevel === 5 && currentWord
+                  ? t.assembleWordQuestion(currentWord.word)
+                  : t.pictureBuildPrompt;
   const promptSpeechId = activeLevel === null
     ? null
     : `word-builder-instruction-${activeLevel}-${roundIndex}-${wordChosen}-${syllableBuildStep}`;
 
   useEffect(() => {
     if (activeLevel === null || phase !== 'play' || !promptSpeechId) return;
-    if (activeLevel === 2 && targetSyllable) {
-      speakBilingualText(`word-builder-question-syllable-${roundIndex}`, targetSyllable, 'id');
-      return;
-    }
     speakBilingualText(promptSpeechId, promptText, lang);
   }, [activeLevel, lang, phase, promptSpeechId, promptText, roundIndex, targetSyllable]);
 

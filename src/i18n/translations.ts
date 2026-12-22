@@ -170,6 +170,8 @@ export interface TranslationStrings {
     tapOrDrag: string;
     vowelPrompt: string;
     syllablePrompt: string;
+    firstSyllablePrompt: string;
+    nextSyllablePrompt: string;
     consonantPrompt: string;
     vowelChoicePrompt: string;
     picturePrompt: string;
@@ -459,6 +461,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       tapOrDrag: 'Tap a tile, or drag it into a space.',
       vowelPrompt: 'Tap a vowel to hear its sound.',
       syllablePrompt: 'Listen, then build the syllable.',
+      firstSyllablePrompt: 'Choose letters for the first syllable.',
+      nextSyllablePrompt: 'Now build the next syllable.',
       consonantPrompt: 'Choose the first letter.',
       vowelChoicePrompt: 'Now choose a vowel.',
       picturePrompt: 'Which word matches the picture?',
@@ -763,6 +767,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       tapOrDrag: 'Ketuk keping atau seret ke kotak.',
       vowelPrompt: 'Ketuk huruf vokal untuk mendengar bunyinya.',
       syllablePrompt: 'Dengarkan, lalu susun suku katanya.',
+      firstSyllablePrompt: 'Pilih huruf untuk suku kata pertama.',
+      nextSyllablePrompt: 'Sekarang susun suku kata berikutnya.',
       consonantPrompt: 'Pilih huruf pertama.',
       vowelChoicePrompt: 'Sekarang pilih huruf vokal.',
       picturePrompt: 'Kata mana yang cocok dengan gambar?',

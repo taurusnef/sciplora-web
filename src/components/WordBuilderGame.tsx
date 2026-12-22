@@ -55,6 +55,9 @@ export function WordBuilderGame({
   const [selectedConsonant, setSelectedConsonant] = useState<string | null>(null);
   const [selectedVowel, setSelectedVowel] = useState<string | null>(null);
   const [selectedSyllables, setSelectedSyllables] = useState<string[]>([]);
+  const [syllableBuildStep, setSyllableBuildStep] = useState(0);
+  const [builtSyllables, setBuiltSyllables] = useState<string[]>([]);
+  const [syllableFeedback, setSyllableFeedback] = useState<string | null>(null);
   const [wordChosen, setWordChosen] = useState(false);
   const [feedback, setFeedback] = useState<'try' | 'correct' | null>(null);
 
@@ -62,6 +65,9 @@ export function WordBuilderGame({
     setSelectedConsonant(null);
     setSelectedVowel(null);
     setSelectedSyllables([]);
+    setSyllableBuildStep(0);
+    setBuiltSyllables([]);
+    setSyllableFeedback(null);
     setWordChosen(false);
     setFeedback(null);
     setPhase('play');
@@ -79,6 +85,11 @@ export function WordBuilderGame({
     ? wordForRound(activeLevel, roundIndex)
     : null;
   const targetSyllable = activeLevel === 2 ? firstSyllables[roundIndex] : null;
+  const targetLetterSyllable = activeLevel === 2
+    ? targetSyllable
+    : activeLevel === 3 && syllableBuildStep < 2
+      ? currentWord?.syllables[syllableBuildStep] ?? null
+      : null;
   const syllableOptions = currentWord
     ? activeLevel === 3
       ? [...currentWord.syllables].reverse()
@@ -89,6 +100,10 @@ export function WordBuilderGame({
     ? t.vowelPrompt
     : activeLevel === 2
       ? t.syllablePrompt
+      : activeLevel === 3 && syllableBuildStep === 0
+        ? t.firstSyllablePrompt
+        : activeLevel === 3 && syllableBuildStep === 1
+          ? t.nextSyllablePrompt
       : activeLevel === 5 && !wordChosen
         ? t.wordMatchPrompt
         : activeLevel === 5
@@ -96,7 +111,7 @@ export function WordBuilderGame({
           : t.combinePrompt;
   const promptSpeechId = activeLevel === null
     ? null
-    : `word-builder-instruction-${activeLevel}-${roundIndex}-${wordChosen}`;
+    : `word-builder-instruction-${activeLevel}-${roundIndex}-${wordChosen}-${syllableBuildStep}`;
 
   useEffect(() => {
     if (activeLevel === null || phase !== 'play' || !promptSpeechId) return;
@@ -133,6 +148,25 @@ export function WordBuilderGame({
     setPhase('success');
   };
 
+  const completeLetterSyllable = (syllable: string) => {
+    speakBilingualText(`word-builder-syllable-${activeLevel}-${roundIndex}-${syllableBuildStep}`, syllable, 'id');
+    setFeedback('correct');
+    if (activeLevel === 3) {
+      setBuiltSyllables((previous) => [...previous, syllable]);
+      setSyllableFeedback(syllable);
+      return;
+    }
+    setPhase('success');
+  };
+
+  const continueSyllableBuild = () => {
+    setSyllableBuildStep((step) => step + 1);
+    setSyllableFeedback(null);
+    setSelectedConsonant(null);
+    setSelectedVowel(null);
+    setFeedback(null);
+  };
+
   const selectVowel = (vowel: string) => {
     if (phase !== 'play') return;
     speakBilingualText(`word-builder-vowel-${vowel}`, vowel, 'id');
@@ -143,16 +177,14 @@ export function WordBuilderGame({
   };
 
   const chooseConsonant = (letter: string) => {
-    if (phase !== 'play') return;
+    if (phase !== 'play' || syllableFeedback) return;
     speakBilingualText(`word-builder-letter-${letter}`, letterNames[letter] ?? letter, 'id');
     const candidateVowel = selectedVowel;
     setSelectedConsonant(letter);
     if (candidateVowel) {
-      if (`${letter}${candidateVowel}` === targetSyllable) {
+      if (`${letter}${candidateVowel}` === targetLetterSyllable) {
         setSelectedVowel(candidateVowel);
-        speakBilingualText(`word-builder-syllable-${roundIndex}`, targetSyllable ?? '', 'id');
-        setFeedback('correct');
-        setPhase('success');
+        completeLetterSyllable(targetLetterSyllable ?? '');
       } else {
         setSelectedConsonant(null);
         setSelectedVowel(null);
@@ -185,14 +217,12 @@ export function WordBuilderGame({
     }
     if (tile.kind === 'vowel') {
       if (activeLevel === 1) selectVowel(tile.value);
-      else if (phase === 'play') {
+      else if (phase === 'play' && !syllableFeedback) {
         speakBilingualText(`word-builder-letter-${tile.value}`, letterNames[tile.value] ?? tile.value, 'id');
         setSelectedVowel(tile.value);
         if (selectedConsonant) {
-          if (`${selectedConsonant}${tile.value}` === targetSyllable) {
-            speakBilingualText(`word-builder-syllable-${roundIndex}`, targetSyllable ?? '', 'id');
-            setFeedback('correct');
-            setPhase('success');
+          if (`${selectedConsonant}${tile.value}` === targetLetterSyllable) {
+            completeLetterSyllable(targetLetterSyllable ?? '');
           } else {
             setSelectedConsonant(null);
             setSelectedVowel(null);
@@ -351,7 +381,44 @@ export function WordBuilderGame({
                       <p className="mt-2 text-xs font-semibold text-slate-300">{activeLevel === 5 ? t.choosePictureWord : t.picturePrompt}</p>
                     </div>
 
-                    {activeLevel === 5 && !wordChosen ? (
+                    {activeLevel === 3 && syllableBuildStep < 2 ? (
+                      <>
+                        <div className="mt-4 flex items-center justify-center gap-2" aria-label={lang === 'id' ? 'Suku kata yang sudah disusun' : 'Syllables built so far'}>
+                          {currentWord.syllables.map((_, index) => (
+                            <span key={index} className="contents">
+                              {index > 0 && <span className="font-display text-xl font-extrabold text-slate-500">+</span>}
+                              <span className={`flex h-12 min-w-16 items-center justify-center rounded-xl border-2 px-3 font-display text-lg font-extrabold ${builtSyllables[index] ? 'border-[#2DD4BF] bg-[#2DD4BF]/15 text-[#5EEAD4]' : 'border-dashed border-white/25 text-slate-600'}`}>{builtSyllables[index] ?? '· ·'}</span>
+                            </span>
+                          ))}
+                        </div>
+                        {syllableFeedback ? (
+                          <div className="mt-4 rounded-xl border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 p-4 text-center">
+                            <p className="font-display text-xl font-extrabold text-[#5EEAD4]">{selectedConsonant} + {selectedVowel} = {syllableFeedback}</p>
+                            <button type="button" onClick={continueSyllableBuild} className="mt-3 min-h-11 rounded-xl bg-[#F6C945] px-5 py-2.5 text-sm font-extrabold text-[#071120] hover:bg-[#F9D66B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">{t.next}</button>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-white/5 p-3">
+                              <span className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 font-display text-2xl font-extrabold ${selectedConsonant ? 'border-[#2DD4BF] bg-[#2DD4BF]/20 text-[#5EEAD4]' : 'border-dashed border-white/25 text-slate-500'}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropTile(event, 'consonant')}>{selectedConsonant ?? '?'}</span>
+                              <span className="font-display text-2xl font-extrabold text-slate-500">+</span>
+                              <span className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 font-display text-2xl font-extrabold ${selectedVowel ? 'border-[#F6C945] bg-[#F6C945]/15 text-[#F6C945]' : 'border-dashed border-white/25 text-slate-500'}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropTile(event, 'vowel')}>{selectedVowel ?? '?'}</span>
+                            </div>
+                            <div className="mt-4">
+                              <p className="mb-2 text-center text-xs font-bold text-slate-400">{selectedConsonant ? t.vowelChoicePrompt : t.consonantPrompt}</p>
+                              <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+                                {(selectedConsonant ? WORD_BUILDER_VOWELS : WORD_BUILDER_CONSONANTS).map((letter) => {
+                                  const kind = selectedConsonant ? 'vowel' : 'consonant';
+                                  return <button key={letter} type="button" {...tileProps({ kind, value: letter })} disabled={phase !== 'play'} className="min-h-12 rounded-xl border border-white/15 bg-[#193452] font-display text-lg font-extrabold text-white transition-colors hover:border-[#2DD4BF] hover:bg-[#214464] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] disabled:opacity-70">{letter}</button>;
+                                })}
+                              </div>
+                            </div>
+                            <div className="mt-4 flex justify-center">
+                              <ReadAloudButton id={`word-builder-word-syllable-${currentWord.id}-${syllableBuildStep}`} text={targetLetterSyllable ?? ''} lang="id" tone="dark" labelOverride={lang === 'id' ? 'Dengarkan suku kata' : 'Hear syllable'} />
+                            </div>
+                          </>
+                        )}
+                      </>
+                    ) : activeLevel === 5 && !wordChosen ? (
                       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {wordOptions.map((word) => <button key={word.id} type="button" onClick={() => selectWord(word)} disabled={phase !== 'play'} className="min-h-14 rounded-xl border border-white/15 bg-[#193452] px-3 font-display text-lg font-extrabold tracking-wide text-white transition-colors hover:border-[#F6C945] hover:bg-[#214464] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C945] disabled:opacity-70">{word.word}</button>)}
                       </div>
@@ -373,6 +440,7 @@ export function WordBuilderGame({
 
                 <div className="mt-4 min-h-8 text-center" aria-live="polite" aria-atomic="true">
                   {feedback === 'try' && <p className="text-sm font-bold text-[#F6C945]">{t.tryAgain}</p>}
+                  {activeLevel === 3 && syllableFeedback && phase === 'play' && <p className="text-sm font-extrabold text-[#5EEAD4]" role="status">{t.syllableBuilt(syllableFeedback)}</p>}
                   {phase === 'success' && <div className="inline-flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold text-[#5EEAD4]">{activeLevel === 1 ? `${t.correct} ${selectedVowel ?? ''}` : activeLevel === 2 ? t.syllableBuilt(targetSyllable ?? '') : t.wordBuilt(currentWord?.word ?? '')}{currentWord && <ReadAloudButton id={`word-builder-answer-${currentWord.id}`} text={currentWord.pronunciation} lang="id" tone="dark" compact labelOverride={t.wordReadLabel} />}</div>}
                 </div>
               </div>

@@ -15,6 +15,9 @@ import {
   recordPuzzleSolve,
   recordQuizSolve,
   recordStarlightRun,
+  recordWordBuilderLevelComplete,
+  recordWordBuilderSessionComplete,
+  recordWordBuilderWordComplete,
   renameExplorerProfile,
   switchExplorerProfile,
   toggleWatchedEpisode,
@@ -83,7 +86,31 @@ test('passport aggregates game + quiz stars and unlocks Starlight, Puzzle, and C
 
   // Starlight(2) + Puzzle(11) + Color(1) + Quiz(1) = 15 stars
   assert.equal(computeTotalGameStars(state), 15);
-  assert.equal(SCIPLORA_BADGES.length, 10);
+  assert.equal(SCIPLORA_BADGES.length, 12);
+});
+
+test('word builder progress records levels, words, sessions, stars, and reading badges', () => {
+  let state = createEmptyPassport();
+  state = recordWordBuilderLevelComplete(state, 3);
+  state = recordWordBuilderLevelComplete(state, 1);
+  state = recordWordBuilderLevelComplete(state, 3);
+  state = recordWordBuilderLevelComplete(state, 8);
+  state = recordWordBuilderWordComplete(state, 'bola');
+  state = recordWordBuilderWordComplete(state, 'bola');
+  state = recordWordBuilderWordComplete(state, 'not-a-word');
+  state = recordWordBuilderSessionComplete(state);
+
+  assert.deepEqual(state.wordBuilderLevelsCompleted, [1, 3]);
+  assert.deepEqual(state.wordBuilderWordsCompleted, ['bola']);
+  assert.equal(state.wordBuilderSessionsCompleted, 1);
+  assert.ok(computeUnlockedBadges(state).has('word-builder-starter'));
+  assert.ok(!computeUnlockedBadges(state).has('word-builder-reader'));
+  assert.equal(computeTotalGameStars(state), 3);
+
+  for (const word of ['buku', 'mata', 'sapi', 'topi', 'kaki', 'gigi', 'kuda', 'roti', 'pipi', 'susu', 'dasi']) {
+    state = recordWordBuilderWordComplete(state, word);
+  }
+  assert.ok(computeUnlockedBadges(state).has('word-builder-reader'));
 });
 
 test('explorer profiles store isolates sibling progress and enforces limits', () => {

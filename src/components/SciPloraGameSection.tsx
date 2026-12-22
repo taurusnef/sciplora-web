@@ -1,4 +1,4 @@
-import { ExternalLink, FolderUp, Gamepad2, Globe, Magnet, Palette, Puzzle } from 'lucide-react';
+import { BookOpenText, ExternalLink, FolderUp, Gamepad2, Globe, Magnet, Palette, Puzzle } from 'lucide-react';
 import { Suspense, lazy, useState, type FormEvent } from 'react';
 import type { DiscoveryPassportState } from '../data/discoveryPassport';
 import { validateWebExportUrl } from '../data/sciploraCatalog';
@@ -15,6 +15,9 @@ const ColorMixerGame = lazy(() =>
 );
 const MagnetDetectiveGame = lazy(() =>
   import('./MagnetDetectiveGame').then((mod) => ({ default: mod.MagnetDetectiveGame }))
+);
+const WordBuilderGame = lazy(() =>
+  import('./WordBuilderGame').then((mod) => ({ default: mod.WordBuilderGame }))
 );
 
 function GameLoadingPlaceholder({ label }: { label: string }) {
@@ -36,6 +39,9 @@ interface SciPloraGameSectionProps {
   onPuzzleSolved: (levelId: string, earnedRating: number) => void;
   onColorChallengeSolved: (challengeId: string) => void;
   onColorFreeMix: () => void;
+  onWordBuilderLevelComplete: (level: number) => void;
+  onWordBuilderWordComplete: (wordId: string) => void;
+  onWordBuilderSessionComplete: () => void;
 }
 
 export function SciPloraGameSection({
@@ -48,8 +54,11 @@ export function SciPloraGameSection({
   onPuzzleSolved,
   onColorChallengeSolved,
   onColorFreeMix,
+  onWordBuilderLevelComplete,
+  onWordBuilderWordComplete,
+  onWordBuilderSessionComplete,
 }: SciPloraGameSectionProps) {
-  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'color-mixer' | 'magnet' | 'web-export'>('playable');
+  const [arcadeTab, setArcadeTab] = useState<'playable' | 'puzzle' | 'color-mixer' | 'magnet' | 'word-builder' | 'web-export'>('playable');
   const [exportInput, setExportInput] = useState('./game/index.html');
   const [activeExportUrl, setActiveExportUrl] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -161,6 +170,23 @@ export function SciPloraGameSection({
             </button>
 
             <button
+              id="arcade-tab-word-builder"
+              type="button"
+              role="tab"
+              aria-selected={arcadeTab === 'word-builder'}
+              aria-controls="arcade-tabpanel"
+              onClick={() => setArcadeTab('word-builder')}
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                arcadeTab === 'word-builder'
+                  ? 'bg-[#2DD4BF] text-[#071120]'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <BookOpenText className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.tabWordBuilder}</span>
+            </button>
+
+            <button
               id="arcade-tab-web-export"
               type="button"
               role="tab"
@@ -218,6 +244,18 @@ export function SciPloraGameSection({
           ) : arcadeTab === 'magnet' ? (
             <Suspense fallback={<GameLoadingPlaceholder label={t.loadingMagnet} />}>
               <MagnetDetectiveGame lang={lang} />
+            </Suspense>
+          ) : arcadeTab === 'word-builder' ? (
+            <Suspense fallback={<GameLoadingPlaceholder label={t.loadingWordBuilder} />}>
+              <WordBuilderGame
+                lang={lang}
+                completedLevels={passport.wordBuilderLevelsCompleted}
+                completedWords={passport.wordBuilderWordsCompleted}
+                completedSessions={passport.wordBuilderSessionsCompleted}
+                onLevelComplete={onWordBuilderLevelComplete}
+                onWordComplete={onWordBuilderWordComplete}
+                onSessionComplete={onWordBuilderSessionComplete}
+              />
             </Suspense>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">

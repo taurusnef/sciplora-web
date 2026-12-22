@@ -1,5 +1,6 @@
 import {
   Award,
+  BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
@@ -22,6 +23,7 @@ import {
   type ExplorerProfile,
 } from '../data/discoveryPassport';
 import { SCIPLORA_EPISODES, type TopicCategory } from '../data/sciploraCatalog';
+import { WORD_BUILDER_WORDS } from '../data/wordBuilderWords';
 import { TRANSLATIONS, type Language } from '../i18n/translations';
 
 interface DiscoveryPassportBannerProps {
@@ -122,6 +124,17 @@ export function DiscoveryPassportBanner({
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 tabular-nums">
             <Star className="h-3.5 w-3.5 fill-[#F6C945] text-[#B45309]" aria-hidden="true" />
             <span data-testid="passport-stars-count">{t.starsProgress(totalStars)}</span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 tabular-nums">
+            <BookOpen className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+            <span data-testid="passport-word-builder-progress">
+              {t.wordBuilderProgress(
+                passport.wordBuilderWordsCompleted.length,
+                WORD_BUILDER_WORDS.length,
+                passport.wordBuilderLevelsCompleted.length
+              )}
+            </span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 tabular-nums">

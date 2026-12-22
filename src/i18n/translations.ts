@@ -124,6 +124,7 @@ export interface TranslationStrings {
     deleteProfile: string;
     confirmDeleteProfile: string;
     quizzesProgress: (solved: number, total: number) => string;
+    wordBuilderProgress: (words: number, totalWords: number, levels: number) => string;
     parentNote: string;
   };
   gameSection: {
@@ -134,11 +135,13 @@ export interface TranslationStrings {
     tabPuzzle: string;
     tabColorMixer: string;
     tabMagnet: string;
+    tabWordBuilder: string;
     tabWebExport: string;
     loadingStarlight: string;
     loadingPuzzle: string;
     loadingColorMixer: string;
     loadingMagnet: string;
+    loadingWordBuilder: string;
     exportReadyTitle: string;
     exportReadyCopyPrefix: string;
     exportReadyCopyMid: string;
@@ -152,6 +155,40 @@ export interface TranslationStrings {
     exportTip1: string;
     exportTip2: string;
     exportTip3: string;
+  };
+  wordBuilderGame: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    chooseLevel: string;
+    levelNames: [string, string, string, string, string];
+    levelDescriptions: [string, string, string, string, string];
+    completed: string;
+    startLevel: string;
+    backToLevels: string;
+    progress: (current: number, total: number) => string;
+    tapOrDrag: string;
+    vowelPrompt: string;
+    syllablePrompt: string;
+    consonantPrompt: string;
+    vowelChoicePrompt: string;
+    picturePrompt: string;
+    combinePrompt: string;
+    wordMatchPrompt: string;
+    assemblePrompt: string;
+    tryAgain: string;
+    correct: string;
+    levelCompleteTitle: string;
+    levelCompleteCopy: string;
+    sessionComplete: string;
+    playAgain: string;
+    next: string;
+    finish: string;
+    wordReadLabel: string;
+    vowelsCollected: (count: number) => string;
+    syllableBuilt: (syllable: string) => string;
+    wordBuilt: (word: string) => string;
+    choosePictureWord: string;
   };
   starlightGame: {
     subtitle: string;
@@ -373,6 +410,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       deleteProfile: 'Remove',
       confirmDeleteProfile: 'Remove profile?',
       quizzesProgress: (solved, total) => `${solved}/${total} Wonder Quizzes`,
+      wordBuilderProgress: (words, totalWords, levels) => `${words}/${totalWords} Words · ${levels}/5 Levels`,
       parentNote:
         'Parent note: Explorer names and progress are stored only in this browser on this device; they are not synced to an account.',
     },
@@ -380,16 +418,18 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       eyebrow: 'SciPlora: The Web Game Project',
       title: 'Play & Host SciPlora Web Builds',
       subtitle:
-        'Jump into Starlight Lab, solve Wonder Beam puzzles, mix colors, explore magnet science, or load your own exported game build.',
+        'Jump into Starlight Lab, solve Wonder Beam puzzles, mix colors, explore magnet science, build Indonesian words, or load your own exported game build.',
       tabStarlight: 'Starlight Lab',
       tabPuzzle: 'Science Puzzle',
       tabColorMixer: 'Color Mixer Lab',
       tabMagnet: 'Magnet Detective',
+      tabWordBuilder: 'Word Builder',
       tabWebExport: 'Web Export Slot',
       loadingStarlight: 'Loading Starlight Lab…',
       loadingPuzzle: 'Loading Science Puzzle…',
       loadingColorMixer: 'Loading Color Mixer Lab…',
       loadingMagnet: 'Loading Magnet Detective…',
+      loadingWordBuilder: 'Loading Word Builder…',
       exportReadyTitle: 'Ready for Your SciPlora Web Export',
       exportReadyCopyPrefix: 'Place your exported HTML5/WebGL game files inside',
       exportReadyCopyMid: 'and launch',
@@ -404,6 +444,40 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       exportTip1: '1. Export with relative asset paths and gzip/brotli disabled or standard HTTP headers.',
       exportTip2: '2. Copy the folder containing index.html into public/game/.',
       exportTip3: '3. Click Load Build above to playtest inside the SciPlora portal.',
+    },
+    wordBuilderGame: {
+      eyebrow: 'Early literacy · Indonesian words',
+      title: 'SciPlora: Word Builder!',
+      intro: 'Play with vowels, build syllables, and put familiar words together with Phoebe.',
+      chooseLevel: 'Choose a level',
+      levelNames: ['Vowel Garden', 'Syllable Workshop', 'Two Syllables Make a Word', 'Picture Word Builder', 'Word Match Challenge'],
+      levelDescriptions: ['Meet the five vowels A, I, U, E, O.', 'Join a consonant and a vowel to make a syllable.', 'Put two syllables in order to name the picture.', 'Build each picture word from syllable tiles.', 'Match the picture, then build the word.'],
+      completed: 'Complete',
+      startLevel: 'Start level',
+      backToLevels: 'All levels',
+      progress: (current, total) => `${current} of ${total}`,
+      tapOrDrag: 'Tap a tile, or drag it into a space.',
+      vowelPrompt: 'Tap a vowel to hear its sound.',
+      syllablePrompt: 'Listen, then build the syllable.',
+      consonantPrompt: 'Choose the first letter.',
+      vowelChoicePrompt: 'Now choose a vowel.',
+      picturePrompt: 'Which word matches the picture?',
+      combinePrompt: 'Put the syllables in order to name the picture.',
+      wordMatchPrompt: 'Choose the word that names this picture.',
+      assemblePrompt: 'Now put its syllables in order.',
+      tryAgain: 'Good try! Have another go.',
+      correct: 'You did it!',
+      levelCompleteTitle: 'Level complete!',
+      levelCompleteCopy: 'You earned a bright star for your explorer passport.',
+      sessionComplete: 'Wonderful learning, Explorer!',
+      playAgain: 'Play this level again',
+      next: 'Next',
+      finish: 'See all levels',
+      wordReadLabel: 'Hear the word',
+      vowelsCollected: (count) => `${count} of 5 vowels discovered`,
+      syllableBuilt: (syllable) => `You made ${syllable}!`,
+      wordBuilt: (word) => `You made ${word}!`,
+      choosePictureWord: 'Look closely at the picture.',
     },
     starlightGame: {
       subtitle: 'A SciPlora! Web Adventure with Phoebe',
@@ -640,6 +714,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       deleteProfile: 'Hapus',
       confirmDeleteProfile: 'Hapus profil?',
       quizzesProgress: (solved, total) => `${solved}/${total} Kuis Penasaran`,
+      wordBuilderProgress: (words, totalWords, levels) => `${words}/${totalWords} Kata · ${levels}/5 Level`,
       parentNote:
         'Catatan untuk orang tua: Nama penjelajah dan progres hanya tersimpan di browser ini pada perangkat ini; data tidak disinkronkan ke akun.',
     },
@@ -647,16 +722,18 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       eyebrow: 'SciPlora: Proyek Game Web',
       title: 'Mainkan & Uji Build Web SciPlora',
       subtitle:
-        'Jelajahi Lab Cahaya Bintang, pecahkan Teka-Teki Sinar, campur warna, coba sains magnet, atau muat build game ekspor.',
+        'Jelajahi Lab Bintang, pecahkan Teka-Teki Sains, campur warna, coba sains magnet, susun kata bahasa Indonesia, atau muat build game ekspor.',
       tabStarlight: 'Lab Bintang',
       tabPuzzle: 'Teka-Teki Sains',
       tabColorMixer: 'Lab Campur Warna',
       tabMagnet: 'Detektif Magnet',
+      tabWordBuilder: 'Susun Kata',
       tabWebExport: 'Slot Ekspor Web',
       loadingStarlight: 'Memuat Lab Bintang…',
       loadingPuzzle: 'Memuat Teka-Teki Sains…',
       loadingColorMixer: 'Memuat Lab Campur Warna…',
       loadingMagnet: 'Memuat Detektif Magnet…',
+      loadingWordBuilder: 'Memuat Susun Kata…',
       exportReadyTitle: 'Siap untuk Build Ekspor Web SciPlora',
       exportReadyCopyPrefix: 'Letakkan file game HTML5/WebGL hasil ekspor ke folder',
       exportReadyCopyMid: 'lalu jalankan',
@@ -671,6 +748,40 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       exportTip1: '1. Gunakan jalur aset relatif dan nonaktifkan gzip/brotli atau gunakan header HTTP standar.',
       exportTip2: '2. Salin folder yang berisi index.html ke dalam public/game/.',
       exportTip3: '3. Klik Muat Build di atas untuk bermain langsung di portal SciPlora.',
+    },
+    wordBuilderGame: {
+      eyebrow: 'Literasi dini · Kata bahasa Indonesia',
+      title: 'SciPlora: Susun Kata!',
+      intro: 'Kenali huruf vokal, susun suku kata, lalu bentuk kata bersama Phoebe.',
+      chooseLevel: 'Pilih level',
+      levelNames: ['Taman Vokal', 'Bengkel Suku Kata', 'Dua Suku Jadi Kata', 'Susun Kata Bergambar', 'Tantangan Cocok Kata'],
+      levelDescriptions: ['Kenali lima vokal A, I, U, E, O.', 'Gabungkan konsonan dan vokal menjadi suku kata.', 'Urutkan dua suku kata untuk menamai gambar.', 'Susun kata dari keping suku kata bergambar.', 'Cocokkan gambar, lalu susun katanya.'],
+      completed: 'Selesai',
+      startLevel: 'Mulai level',
+      backToLevels: 'Semua level',
+      progress: (current, total) => `${current} dari ${total}`,
+      tapOrDrag: 'Ketuk keping atau seret ke kotak.',
+      vowelPrompt: 'Ketuk huruf vokal untuk mendengar bunyinya.',
+      syllablePrompt: 'Dengarkan, lalu susun suku katanya.',
+      consonantPrompt: 'Pilih huruf pertama.',
+      vowelChoicePrompt: 'Sekarang pilih huruf vokal.',
+      picturePrompt: 'Kata mana yang cocok dengan gambar?',
+      combinePrompt: 'Urutkan suku kata untuk menamai gambar.',
+      wordMatchPrompt: 'Pilih kata yang sesuai dengan gambar ini.',
+      assemblePrompt: 'Sekarang urutkan suku katanya.',
+      tryAgain: 'Tidak apa-apa, coba sekali lagi!',
+      correct: 'Hebat, berhasil!',
+      levelCompleteTitle: 'Level selesai!',
+      levelCompleteCopy: 'Kamu mendapat bintang untuk paspor penjelajahmu.',
+      sessionComplete: 'Belajar yang hebat, Penjelajah!',
+      playAgain: 'Mainkan level ini lagi',
+      next: 'Lanjut',
+      finish: 'Lihat semua level',
+      wordReadLabel: 'Dengarkan kata',
+      vowelsCollected: (count) => `${count} dari 5 vokal ditemukan`,
+      syllableBuilt: (syllable) => `Kamu menyusun ${syllable}!`,
+      wordBuilt: (word) => `Kamu menyusun ${word}!`,
+      choosePictureWord: 'Perhatikan gambarnya baik-baik.',
     },
     starlightGame: {
       subtitle: 'Petualangan Web SciPlora! bersama Phoebe',

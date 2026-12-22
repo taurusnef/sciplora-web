@@ -22,6 +22,9 @@ import {
   recordPuzzleSolve,
   recordQuizSolve,
   recordStarlightRun,
+  recordWordBuilderLevelComplete,
+  recordWordBuilderSessionComplete,
+  recordWordBuilderWordComplete,
   renameExplorerProfile,
   saveProfilesStore,
   switchExplorerProfile,
@@ -142,6 +145,18 @@ export default function App() {
     }));
   };
 
+  const handleWordBuilderLevelComplete = (level: number) => {
+    updatePassport((prev) => recordWordBuilderLevelComplete(prev, level));
+  };
+
+  const handleWordBuilderWordComplete = (wordId: string) => {
+    updatePassport((prev) => recordWordBuilderWordComplete(prev, wordId));
+  };
+
+  const handleWordBuilderSessionComplete = () => {
+    updatePassport((prev) => recordWordBuilderSessionComplete(prev));
+  };
+
   const handleSelectProfile = (profileId: string) => {
     commitStore((store) => switchExplorerProfile(store, profileId));
   };
@@ -231,6 +246,9 @@ export default function App() {
           onPuzzleSolved={handlePuzzleSolved}
           onColorChallengeSolved={handleColorChallengeSolved}
           onColorFreeMix={handleColorFreeMix}
+          onWordBuilderLevelComplete={handleWordBuilderLevelComplete}
+          onWordBuilderWordComplete={handleWordBuilderWordComplete}
+          onWordBuilderSessionComplete={handleWordBuilderSessionComplete}
         />
 
         {!isGameFullscreen && <AboutPhoebeSection lang={lang} />}

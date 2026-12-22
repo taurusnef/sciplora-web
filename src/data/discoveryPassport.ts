@@ -1,3 +1,5 @@
+import { WORD_BUILDER_WORDS } from './wordBuilderWords';
+
 export interface BadgeSpec {
   id:
     | 'curious-viewer'
@@ -9,8 +11,10 @@ export interface BadgeSpec {
     | 'puzzle-spark'
     | 'puzzle-master'
     | 'color-starter'
-    | 'rainbow-chemist';
-  gameScope: 'episodes' | 'quiz' | 'starlight' | 'puzzle' | 'color-mixer';
+    | 'rainbow-chemist'
+    | 'word-builder-starter'
+    | 'word-builder-reader';
+  gameScope: 'episodes' | 'quiz' | 'starlight' | 'puzzle' | 'color-mixer' | 'word-builder';
   emoji: string;
   titleEn: string;
   titleId: string;
@@ -28,6 +32,9 @@ export interface DiscoveryPassportState {
   puzzleStarsByLevel: Record<string, number>;
   colorChallengesSolved: string[];
   colorFreeMixCount: number;
+  wordBuilderLevelsCompleted: number[];
+  wordBuilderWordsCompleted: string[];
+  wordBuilderSessionsCompleted: number;
 }
 
 export interface ExplorerProfile {
@@ -141,6 +148,24 @@ export const SCIPLORA_BADGES: BadgeSpec[] = [
     descEn: 'Clear all 6 Color Mixer Lab missions.',
     descId: 'Selesaikan semua 6 misi Lab Campur Warna.',
   },
+  {
+    id: 'word-builder-starter',
+    gameScope: 'word-builder',
+    emoji: '🔤',
+    titleEn: 'Word Builder',
+    titleId: 'Penyusun Kata',
+    descEn: 'Complete a Susun Kata! learning level.',
+    descId: 'Selesaikan satu level belajar Susun Kata!',
+  },
+  {
+    id: 'word-builder-reader',
+    gameScope: 'word-builder',
+    emoji: '📖',
+    titleEn: 'Little Word Reader',
+    titleId: 'Pembaca Kata Cilik',
+    descEn: 'Build all 12 first words in Susun Kata!',
+    descId: 'Susun semua 12 kata awal di Susun Kata!',
+  },
 ];
 
 export function createEmptyPassport(): DiscoveryPassportState {
@@ -154,6 +179,9 @@ export function createEmptyPassport(): DiscoveryPassportState {
     puzzleStarsByLevel: {},
     colorChallengesSolved: [],
     colorFreeMixCount: 0,
+    wordBuilderLevelsCompleted: [],
+    wordBuilderWordsCompleted: [],
+    wordBuilderSessionsCompleted: 0,
   };
 }
 
@@ -190,6 +218,28 @@ function normalizePassport(parsed: Partial<DiscoveryPassportState> | null | unde
   }
   if (typeof parsed.colorFreeMixCount === 'number' && Number.isFinite(parsed.colorFreeMixCount)) {
     base.colorFreeMixCount = parsed.colorFreeMixCount;
+  }
+  if (Array.isArray(parsed.wordBuilderLevelsCompleted)) {
+    base.wordBuilderLevelsCompleted = Array.from(new Set(
+      parsed.wordBuilderLevelsCompleted.filter(
+        (level): level is number => typeof level === 'number' && Number.isInteger(level) && level >= 1 && level <= 5
+      )
+    )).sort((a, b) => a - b);
+  }
+  if (Array.isArray(parsed.wordBuilderWordsCompleted)) {
+    const knownWordIds = new Set(WORD_BUILDER_WORDS.map((item) => item.id));
+    base.wordBuilderWordsCompleted = Array.from(new Set(
+      parsed.wordBuilderWordsCompleted.filter(
+        (id): id is string => typeof id === 'string' && knownWordIds.has(id)
+      )
+    ));
+  }
+  if (
+    typeof parsed.wordBuilderSessionsCompleted === 'number' &&
+    Number.isFinite(parsed.wordBuilderSessionsCompleted) &&
+    parsed.wordBuilderSessionsCompleted >= 0
+  ) {
+    base.wordBuilderSessionsCompleted = Math.floor(parsed.wordBuilderSessionsCompleted);
   }
 
   return base;
@@ -513,6 +563,41 @@ export function recordColorChallengeSolve(
   };
 }
 
+export function recordWordBuilderLevelComplete(
+  state: DiscoveryPassportState,
+  level: number
+): DiscoveryPassportState {
+  if (!Number.isInteger(level) || level < 1 || level > 5 || state.wordBuilderLevelsCompleted.includes(level)) {
+    return state;
+  }
+  return {
+    ...state,
+    wordBuilderLevelsCompleted: [...state.wordBuilderLevelsCompleted, level].sort((a, b) => a - b),
+  };
+}
+
+export function recordWordBuilderWordComplete(
+  state: DiscoveryPassportState,
+  wordId: string
+): DiscoveryPassportState {
+  if (!WORD_BUILDER_WORDS.some((item) => item.id === wordId) || state.wordBuilderWordsCompleted.includes(wordId)) {
+    return state;
+  }
+  return {
+    ...state,
+    wordBuilderWordsCompleted: [...state.wordBuilderWordsCompleted, wordId],
+  };
+}
+
+export function recordWordBuilderSessionComplete(
+  state: DiscoveryPassportState
+): DiscoveryPassportState {
+  return {
+    ...state,
+    wordBuilderSessionsCompleted: state.wordBuilderSessionsCompleted + 1,
+  };
+}
+
 export function computeUnlockedBadges(state: DiscoveryPassportState): Set<BadgeSpec['id']> {
   const unlocked = new Set<BadgeSpec['id']>();
   const puzzleTotalStars = Object.values(state.puzzleStarsByLevel).reduce((s, n) => s + n, 0);
@@ -528,6 +613,8 @@ export function computeUnlockedBadges(state: DiscoveryPassportState): Set<BadgeS
   if (puzzleTotalStars >= 10) unlocked.add('puzzle-master');
   if (state.colorChallengesSolved.length >= 1) unlocked.add('color-starter');
   if (state.colorChallengesSolved.length >= 6) unlocked.add('rainbow-chemist');
+  if (state.wordBuilderLevelsCompleted.length >= 1) unlocked.add('word-builder-starter');
+  if (state.wordBuilderWordsCompleted.length >= WORD_BUILDER_WORDS.length) unlocked.add('word-builder-reader');
 
   return unlocked;
 }
@@ -540,5 +627,6 @@ export function computeTotalGameStars(state: DiscoveryPassportState): number {
     (state.starlightWon ? 1 : 0);
   const colorStars = state.colorChallengesSolved.length;
   const quizStars = state.quizSolvedIds.length;
-  return puzzleStars + starlightStars + colorStars + quizStars;
+  const wordBuilderStars = state.wordBuilderLevelsCompleted.length + state.wordBuilderWordsCompleted.length;
+  return puzzleStars + starlightStars + colorStars + quizStars + wordBuilderStars;
 }

@@ -11,6 +11,10 @@ export interface WordBuilderWord {
 export const WORD_BUILDER_VOWELS = ['A', 'I', 'U', 'E', 'O'] as const;
 
 export const WORD_BUILDER_CONSONANTS = ['B', 'L', 'M', 'S', 'T', 'K', 'G', 'D', 'R', 'P'] as const;
+export const WORD_BUILDER_LEVEL_2_CONSONANTS = ['B', 'L', 'M'] as const;
+export const WORD_BUILDER_LEVEL_2_SYLLABLES = WORD_BUILDER_LEVEL_2_CONSONANTS.flatMap((consonant) =>
+  WORD_BUILDER_VOWELS.map((vowel) => `${consonant}${vowel}`)
+);
 
 export const WORD_BUILDER_WORDS: WordBuilderWord[] = [
   { id: 'bola', word: 'BOLA', syllables: ['BO', 'LA'], learningLevel: 3, illustration: '⚽', illustrationAltId: 'Bola sepak berwarna-warni', pronunciation: 'bo-la, bola' },

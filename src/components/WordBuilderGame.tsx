@@ -5,6 +5,7 @@ import { PHOEBE_SPRITES } from '../data/phoebeSprites';
 import { speakBilingualText } from '../utils/readAloud';
 import {
   WORD_BUILDER_CONSONANTS,
+  WORD_BUILDER_LEVEL_2_SYLLABLES,
   WORD_BUILDER_VOWELS,
   WORD_BUILDER_WORDS,
   getWordBuilderSyllableChoices,
@@ -26,8 +27,7 @@ interface WordBuilderGameProps {
 type GamePhase = 'play' | 'success' | 'level-complete';
 type DropTile = { kind: 'consonant' | 'vowel' | 'syllable'; value: string };
 
-const levelRoundCount = (level: number) => (level === 1 ? 5 : level === 2 ? 12 : 5);
-const firstSyllables = Array.from(new Set(WORD_BUILDER_WORDS.map((word) => word.syllables[0])));
+const levelRoundCount = (level: number) => (level === 1 ? 5 : level === 2 ? WORD_BUILDER_LEVEL_2_SYLLABLES.length : 5);
 const letterNames: Record<string, string> = {
   B: 'be', L: 'el', M: 'em', S: 'es', T: 'te', K: 'ka', G: 'ge', D: 'de', R: 'er', P: 'pe',
   A: 'a', I: 'i', U: 'u', E: 'e', O: 'o',
@@ -84,7 +84,7 @@ export function WordBuilderGame({
   const currentWord = activeLevel !== null && activeLevel >= 3
     ? wordForRound(activeLevel, roundIndex)
     : null;
-  const targetSyllable = activeLevel === 2 ? firstSyllables[roundIndex] : null;
+  const targetSyllable = activeLevel === 2 ? WORD_BUILDER_LEVEL_2_SYLLABLES[roundIndex] : null;
   const targetLetterSyllable = activeLevel === 2
     ? targetSyllable
     : activeLevel === 3 && syllableBuildStep < 2
@@ -115,8 +115,12 @@ export function WordBuilderGame({
 
   useEffect(() => {
     if (activeLevel === null || phase !== 'play' || !promptSpeechId) return;
+    if (activeLevel === 2 && targetSyllable) {
+      speakBilingualText(`word-builder-question-syllable-${roundIndex}`, targetSyllable, 'id');
+      return;
+    }
     speakBilingualText(promptSpeechId, promptText, lang);
-  }, [activeLevel, lang, phase, promptSpeechId, promptText]);
+  }, [activeLevel, lang, phase, promptSpeechId, promptText, roundIndex, targetSyllable]);
 
   const finishLevel = () => {
     if (activeLevel === null) return;
@@ -354,10 +358,16 @@ export function WordBuilderGame({
 
                 {activeLevel === 2 && (
                   <>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2DD4BF]/20 bg-[#2DD4BF]/[0.07] px-3 py-2.5">
+                      <span className="text-xs font-extrabold text-[#5EEAD4]">{t.familyProgress(targetSyllable?.[0] ?? '', (roundIndex % 5) + 1)}</span>
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300"><span aria-hidden="true">🎧</span>{lang === 'id' ? 'Dengarkan suku kata' : 'Listen to the syllable'}</span>
+                    </div>
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-white/5 p-3">
                       <span className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 font-display text-2xl font-extrabold ${selectedConsonant ? 'border-[#2DD4BF] bg-[#2DD4BF]/20 text-[#5EEAD4]' : 'border-dashed border-white/25 text-slate-500'}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropTile(event, 'consonant')}>{selectedConsonant ?? '?'}</span>
                       <span className="font-display text-2xl font-extrabold text-slate-500">+</span>
                       <span className={`flex h-14 w-14 items-center justify-center rounded-xl border-2 font-display text-2xl font-extrabold ${selectedVowel ? 'border-[#F6C945] bg-[#F6C945]/15 text-[#F6C945]' : 'border-dashed border-white/25 text-slate-500'}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropTile(event, 'vowel')}>{selectedVowel ?? '?'}</span>
+                      <span className="font-display text-2xl font-extrabold text-slate-500">=</span>
+                      <span className={`flex h-14 min-w-16 items-center justify-center rounded-xl border-2 px-2 font-display text-xl font-extrabold ${phase === 'success' ? 'border-[#F6C945] bg-[#F6C945]/15 text-[#F6C945] motion-safe:animate-bounce' : 'border-dashed border-white/25 text-slate-600'}`}>{phase === 'success' ? targetSyllable : '··'}</span>
                     </div>
                     <div className="mt-4">
                       <p className="mb-2 text-center text-xs font-bold text-slate-400">{selectedConsonant ? t.vowelChoicePrompt : t.consonantPrompt}</p>
@@ -369,7 +379,7 @@ export function WordBuilderGame({
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-center gap-3">
-                      <ReadAloudButton id={`word-builder-syllable-replay-${roundIndex}`} text={targetSyllable ?? ''} lang="id" tone="dark" labelOverride={lang === 'id' ? 'Dengarkan suku kata' : 'Hear syllable'} />
+                      <ReadAloudButton id={`word-builder-syllable-replay-${roundIndex}`} text={targetSyllable ?? ''} lang="id" tone="dark" labelOverride={lang === 'id' ? 'Dengarkan lagi' : 'Hear again'} />
                     </div>
                   </>
                 )}

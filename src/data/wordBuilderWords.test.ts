@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   WORD_BUILDER_WORDS,
+  WORD_BUILDER_LEVEL_2_SYLLABLES,
   WORD_BUILDER_VOWELS,
   getWordBuilderSyllableChoices,
   getWordBuilderWordChoices,
@@ -26,6 +27,14 @@ test('level five word choices contain one answer and two different distractors',
     assert.equal(new Set(choices.map((choice) => choice.id)).size, 3);
     assert.ok(choices.some((choice) => choice.id === item.id));
   }
+});
+
+test('level two practises all five vowels in three consonant families', () => {
+  assert.deepEqual(WORD_BUILDER_LEVEL_2_SYLLABLES, [
+    'BA', 'BI', 'BU', 'BE', 'BO',
+    'LA', 'LI', 'LU', 'LE', 'LO',
+    'MA', 'MI', 'MU', 'ME', 'MO',
+  ]);
 });
 
 test('syllable banks include the answer and requested distractors, including repeated syllables', () => {

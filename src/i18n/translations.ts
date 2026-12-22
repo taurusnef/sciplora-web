@@ -167,6 +167,7 @@ export interface TranslationStrings {
     startLevel: string;
     backToLevels: string;
     progress: (current: number, total: number) => string;
+    familyProgress: (consonant: string, vowelIndex: number) => string;
     tapOrDrag: string;
     vowelPrompt: string;
     syllablePrompt: string;
@@ -458,6 +459,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       startLevel: 'Start level',
       backToLevels: 'All levels',
       progress: (current, total) => `${current} of ${total}`,
+      familyProgress: (consonant, vowelIndex) => `Letter family ${consonant} · vowel ${vowelIndex} of 5`,
       tapOrDrag: 'Tap a tile, or drag it into a space.',
       vowelPrompt: 'Tap a vowel to hear its sound.',
       syllablePrompt: 'Listen, then build the syllable.',
@@ -764,6 +766,7 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       startLevel: 'Mulai level',
       backToLevels: 'Semua level',
       progress: (current, total) => `${current} dari ${total}`,
+      familyProgress: (consonant, vowelIndex) => `Keluarga huruf ${consonant} · vokal ${vowelIndex} dari 5`,
       tapOrDrag: 'Ketuk keping atau seret ke kotak.',
       vowelPrompt: 'Ketuk huruf vokal untuk mendengar bunyinya.',
       syllablePrompt: 'Dengarkan, lalu susun suku katanya.',

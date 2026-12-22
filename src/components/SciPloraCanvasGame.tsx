@@ -610,7 +610,7 @@ export function SciPloraCanvasGame({
               decoding="async"
               onError={() => setTitlePhoebeFallback(true)}
               alt={lang === 'id' ? PHOEBE_SPRITES.point.altId : PHOEBE_SPRITES.point.alt}
-              className="animate-float-slow pointer-events-none absolute right-2 bottom-12 z-10 h-[52%] w-auto object-contain opacity-90 drop-shadow-[0_18px_28px_rgba(7,16,32,0.7)] sm:right-6 sm:bottom-6 sm:h-[82%] sm:opacity-100"
+              className="hidden animate-float-slow pointer-events-none absolute right-2 bottom-12 z-10 h-[52%] w-auto object-contain opacity-90 drop-shadow-[0_18px_28px_rgba(7,16,32,0.7)] sm:block sm:right-6 sm:bottom-6 sm:h-[82%] sm:opacity-100"
             />
 
             <div

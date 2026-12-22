@@ -1,4 +1,5 @@
 import { ArrowUp, Gamepad2, PlayCircle, Clapperboard } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { Language } from '../i18n/translations';
 
 interface MobileQuickNavProps {
@@ -6,9 +7,23 @@ interface MobileQuickNavProps {
 }
 
 export function MobileQuickNav({ lang }: MobileQuickNavProps) {
+  const [gameSectionVisible, setGameSectionVisible] = useState(false);
   const labels = lang === 'id'
     ? { top: 'Atas', videos: 'Video', episodes: 'Episode', games: 'Game' }
     : { top: 'Top', videos: 'Videos', episodes: 'Episodes', games: 'Games' };
+
+  useEffect(() => {
+    const gameSection = document.getElementById('game');
+    if (!gameSection || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setGameSectionVisible(entry.isIntersecting);
+    }, { threshold: 0.01 });
+    observer.observe(gameSection);
+    return () => observer.disconnect();
+  }, []);
+
+  if (gameSectionVisible) return null;
 
   return (
     <nav

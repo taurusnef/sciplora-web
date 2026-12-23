@@ -142,6 +142,8 @@ export interface TranslationStrings {
     loadingColorMixer: string;
     loadingMagnet: string;
     loadingWordBuilder: string;
+    enterFullscreen: string;
+    exitFullscreen: string;
     exportReadyTitle: string;
     exportReadyCopyPrefix: string;
     exportReadyCopyMid: string;
@@ -434,6 +436,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       loadingColorMixer: 'Loading Color Mixer Lab…',
       loadingMagnet: 'Loading Magnet Detective…',
       loadingWordBuilder: 'Loading Word Builder…',
+      enterFullscreen: 'Play fullscreen',
+      exitFullscreen: 'Exit fullscreen',
       exportReadyTitle: 'Ready for Your SciPlora Web Export',
       exportReadyCopyPrefix: 'Place your exported HTML5/WebGL game files inside',
       exportReadyCopyMid: 'and launch',
@@ -742,6 +746,8 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       loadingColorMixer: 'Memuat Lab Campur Warna…',
       loadingMagnet: 'Memuat Detektif Magnet…',
       loadingWordBuilder: 'Memuat Susun Kata…',
+      enterFullscreen: 'Main layar penuh',
+      exitFullscreen: 'Keluar layar penuh',
       exportReadyTitle: 'Siap untuk Build Ekspor Web SciPlora',
       exportReadyCopyPrefix: 'Letakkan file game HTML5/WebGL hasil ekspor ke folder',
       exportReadyCopyMid: 'lalu jalankan',

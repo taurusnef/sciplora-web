@@ -1,5 +1,5 @@
-import { BookOpenText, ExternalLink, FolderUp, Gamepad2, Globe, Magnet, Palette, Puzzle } from 'lucide-react';
-import { Suspense, lazy, useState, type FormEvent } from 'react';
+import { BookOpenText, ExternalLink, FolderUp, Gamepad2, Globe, Magnet, Maximize2, Minimize2, Palette, Puzzle } from 'lucide-react';
+import { Suspense, lazy, useEffect, useState, type FormEvent } from 'react';
 import type { DiscoveryPassportState } from '../data/discoveryPassport';
 import { validateWebExportUrl } from '../data/sciploraCatalog';
 import { TRANSLATIONS, type Language } from '../i18n/translations';
@@ -64,6 +64,26 @@ export function SciPloraGameSection({
   const [exportError, setExportError] = useState<string | null>(null);
 
   const t = TRANSLATIONS[lang].gameSection;
+  const activeGameTitle = arcadeTab === 'playable'
+    ? t.tabStarlight
+    : arcadeTab === 'puzzle'
+      ? t.tabPuzzle
+      : arcadeTab === 'color-mixer'
+        ? t.tabColorMixer
+        : arcadeTab === 'magnet'
+          ? t.tabMagnet
+          : arcadeTab === 'word-builder'
+            ? t.tabWordBuilder
+            : t.tabWebExport;
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen]);
 
   const handleLoadExport = (e: FormEvent) => {
     e.preventDefault();
@@ -79,10 +99,26 @@ export function SciPloraGameSection({
   return (
     <section
       id="game"
-      className="scroll-mt-20 bg-gradient-to-b from-[#0B192C] via-[#102344] to-[#0B192C] py-12 text-slate-100 sm:py-20"
+      className={`bg-gradient-to-b from-[#0B192C] via-[#102344] to-[#0B192C] text-slate-100 ${isFullscreen ? 'fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-contain py-2 sm:py-4' : 'scroll-mt-20 py-12 sm:py-20'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col gap-5 sm:gap-6">
+      <div className={`mx-auto w-full px-4 sm:px-6 ${isFullscreen ? 'flex min-h-full max-w-none flex-col' : 'max-w-6xl'}`}>
+        {isFullscreen && (
+          <div className="mb-2 flex min-h-12 items-center justify-between gap-3 border-b border-white/10 pb-2">
+            <p className="truncate font-display text-sm font-bold text-white sm:text-base">{activeGameTitle}</p>
+            {arcadeTab !== 'playable' && (
+              <button
+                type="button"
+                onClick={() => onSetFullscreen(false)}
+                aria-label={t.exitFullscreen}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C945]"
+              >
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t.exitFullscreen}</span>
+              </button>
+            )}
+          </div>
+        )}
+        <div className={`flex flex-col gap-5 sm:gap-6 ${isFullscreen ? 'hidden' : ''}`}>
           <div className="w-full">
             <p className="font-display text-sm font-bold text-[#F6C945]">
               {t.eyebrow}
@@ -210,8 +246,21 @@ export function SciPloraGameSection({
           id="arcade-tabpanel"
           role="tabpanel"
           aria-labelledby={`arcade-tab-${arcadeTab}`}
-          className="mt-6 sm:mt-8"
+          className={isFullscreen ? 'flex min-h-0 flex-1 flex-col' : 'mt-6 sm:mt-8'}
         >
+          {!isFullscreen && arcadeTab !== 'playable' && (
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => onSetFullscreen(true)}
+                aria-label={t.enterFullscreen}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-[#071120]/80 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C945]"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t.enterFullscreen}</span>
+              </button>
+            </div>
+          )}
           {arcadeTab === 'playable' ? (
             <Suspense fallback={<GameLoadingPlaceholder label={t.loadingStarlight} />}>
               <SciPloraCanvasGame

@@ -82,22 +82,22 @@ export function SciPloraGameSection({
       className="scroll-mt-20 bg-gradient-to-b from-[#0B192C] via-[#102344] to-[#0B192C] py-12 text-slate-100 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-xl">
+        <div className="flex flex-col gap-5 sm:gap-6">
+          <div className="w-full">
             <p className="font-display text-sm font-bold text-[#F6C945]">
               {t.eyebrow}
             </p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               {t.title}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-300">
+            <p className="mt-2 w-full text-sm sm:text-base text-slate-300">
               {t.subtitle}
             </p>
           </div>
 
           {/* Arcade Mode Segmented Tabs (4 balanced mobile buttons in 2x2 grid) */}
           <div
-            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#071120] p-1.5 sm:flex sm:w-auto sm:flex-wrap sm:shrink-0 sm:items-center"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#071120] p-1.5 sm:grid-cols-3 lg:grid-cols-6"
             role="tablist"
             aria-label="SciPlora game arcade modes"
           >
@@ -108,14 +108,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'playable'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('playable')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'playable'
                   ? 'bg-[#D81B60] text-white'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabStarlight}</span>
+              <span className="min-w-0">{t.tabStarlight}</span>
             </button>
 
             <button
@@ -125,14 +125,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'puzzle'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('puzzle')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'puzzle'
                   ? 'bg-[#F6C945] text-[#071120]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Puzzle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabPuzzle}</span>
+              <span className="min-w-0">{t.tabPuzzle}</span>
             </button>
 
             <button
@@ -142,14 +142,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'color-mixer'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('color-mixer')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'color-mixer'
                   ? 'bg-[#2DD4BF] text-[#071120]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabColorMixer}</span>
+              <span className="min-w-0">{t.tabColorMixer}</span>
             </button>
 
             <button
@@ -159,14 +159,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'magnet'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('magnet')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'magnet'
                   ? 'bg-[#F472B6] text-[#071120]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <Magnet className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabMagnet}</span>
+              <span className="min-w-0">{t.tabMagnet}</span>
             </button>
 
             <button
@@ -176,14 +176,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'word-builder'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('word-builder')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'word-builder'
                   ? 'bg-[#2DD4BF] text-[#071120]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <BookOpenText className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabWordBuilder}</span>
+              <span className="min-w-0">{t.tabWordBuilder}</span>
             </button>
 
             <button
@@ -193,14 +193,14 @@ export function SciPloraGameSection({
               aria-selected={arcadeTab === 'web-export'}
               aria-controls="arcade-tabpanel"
               onClick={() => setArcadeTab('web-export')}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold leading-tight text-center transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-2 text-[11px] sm:text-sm font-semibold leading-tight text-center transition-colors cursor-pointer ${
                 arcadeTab === 'web-export'
                   ? 'bg-[#781FA2] text-white'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               <FolderUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t.tabWebExport}</span>
+              <span className="min-w-0">{t.tabWebExport}</span>
             </button>
           </div>
         </div>
